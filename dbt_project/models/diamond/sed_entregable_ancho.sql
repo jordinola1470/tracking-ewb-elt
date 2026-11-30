@@ -68,7 +68,8 @@ pivote as (
 )
 
 select
-    row_number() over (order by n.apellidos, n.nombres, p.docente_id)::int as no,
+    -- Orden alfabético con ICU (igual en cualquier servidor): local y producción numeran igual
+    row_number() over (order by n.apellidos collate "und-x-icu", n.nombres collate "und-x-icu", p.docente_id)::int as no,
     {{ o_guion('p.dane') }}                                           as dane,
     {{ o_guion('p.ied') }}                                            as ied,
     {{ o_guion('p.tipo_documento') }}                                 as tipo_documento,

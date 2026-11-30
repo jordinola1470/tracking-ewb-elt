@@ -7,7 +7,8 @@ with c as (
 )
 
 select
-    row_number() over (order by c.anio_lectivo, n.apellidos, n.nombres, c.docente_id, c.programa)::int as no,
+    -- Orden alfabético con ICU (igual en cualquier servidor): local y producción numeran igual
+    row_number() over (order by c.anio_lectivo, n.apellidos collate "und-x-icu", n.nombres collate "und-x-icu", c.docente_id, c.programa)::int as no,
     {{ o_guion('c.codigo_dane') }}                                   as dane,
     {{ o_guion('c.colegio_nombre') }}                                as ied,
     {{ o_guion('c.tipo_documento') }}                                as tipo_documento,
