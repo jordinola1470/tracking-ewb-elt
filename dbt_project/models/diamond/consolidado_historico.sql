@@ -221,25 +221,18 @@ select
         else nivel_asignado
     end as nivel_estandar,
 
-    -- Regla sobre cargo_rol (sin distinguir mayúsculas ni tildes). Unifica la nomenclatura original de las bases
-    -- ("Docente primaria", "Docente contenido", "Directivo docente") con la de la SED ("Docente de aula",
-    -- "Coordinador", "Rector…") en 7 categorías.
-    case
-        when cargo_rol in ('-', 'No') then 'S/N'
-        when lower(cargo_rol) in (
-            'coordinador(a)', 'coordinador(a) encargado(a)', 'rector(a)', 'rector(a) encargado(a)',
-            'directivo docente', 'coordinador', 'coordinadora', 'rector institucion educativa completa', 'rector'
-        ) then 'Directivo Docente'
-        when lower(cargo_rol) in (
-            'docente', 'docente orientadora', 'docente de aula', 'docente orientador',
-            'docente con funciones de apoyo'
-        ) then 'Docente de Aula'
-        when lower(cargo_rol) = 'psicologa' then 'Otro'
-        when lower(cargo_rol) in ('docente de primaria', 'docente primaria') then 'Docente de Primaria'
-        when lower(cargo_rol) in ('docente de contenido', 'docente contenido') then 'Docente de Contenido'
-        when lower(translate(cargo_rol, 'éÉ', 'eE')) = 'docente de ingles' then 'Docente de Inglés'
-        when lower(cargo_rol) = 'docente de preescolar' then 'Docente de Preescolar'
-        else cargo_rol
+    -- Cargo: columna CARGO_ROL de las bases, con la categorización de la SED (8 categorías). Solo se unifica la
+    -- escritura (mayúsculas y tildes); un valor nuevo de la base pasa tal cual y la prueba de dbt lo advierte.
+    case lower(translate(trim(cargo_rol), 'ÁÉÍÓÚáéíóú', 'AEIOUaeiou'))
+        when 'docente de primaria'          then 'Docente de Primaria'
+        when 'docente de contenido'         then 'Docente de Contenido'
+        when 'docente de ingles'            then 'Docente de Inglés'
+        when 'docente de preescolar'        then 'Docente de Preescolar'
+        when 'coordinador'                  then 'Coordinador'
+        when 'rector'                       then 'Rector'
+        when 'docentes sin tipo definido'   then 'Docentes Sin Tipo Definido'
+        when 'directivo sin tipo definido'  then 'Directivo Sin Tipo Definido'
+        else nullif(trim(cargo_rol), '')
     end as cargo_estandar
 
 from base
