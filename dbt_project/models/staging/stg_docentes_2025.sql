@@ -49,7 +49,8 @@ select
 
     -- ENTREGABLE SED (columnas nuevas de la base validada con la SED; NULL si el Excel no las trae)
     {% set src = source('raw_tracking_ewb', 'base_docentes_2025') %}
-    cast({{ texto_opcional(src, 'edad') }} as numeric)            as edad,
+    case when trim({{ texto_opcional(src, 'edad') }}) ~ '^[0-9]+(\.[0-9]+)?$'
+        then cast(trim({{ texto_opcional(src, 'edad') }}) as numeric) end   as edad,  -- "-" u otro texto → vacío
     {{ nombre_propio(texto_opcional(src, 'nombres')) }}           as nombres,
     {{ nombre_propio("nullif(concat_ws(' ', " ~ texto_opcional(src, 'primer_apellido') ~ ", " ~ texto_opcional(src, 'segundo_apellido') ~ "), '')") }} as apellidos,
     cast(null as varchar)                                          as programa,

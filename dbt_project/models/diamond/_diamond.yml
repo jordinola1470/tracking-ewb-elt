@@ -13,6 +13,15 @@ models:
               arguments:
                 values: [2023, 2024, 2025, 2026]
                 quote: false
+      # Cargo con la categorización de la SED (CARGO_ROL). Si la base trae una categoría nueva, avisa sin frenar el despliegue
+      - name: cargo_estandar
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Docente de Primaria', 'Docente de Contenido', 'Docente de Inglés', 'Docente de Preescolar',
+                         'Coordinador', 'Rector', 'Docentes Sin Tipo Definido', 'Directivo Sin Tipo Definido']
+              config:
+                severity: warn
 
   - name: trazabilidad_historica
     columns:

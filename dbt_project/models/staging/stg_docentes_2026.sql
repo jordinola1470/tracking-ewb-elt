@@ -67,7 +67,8 @@ select
     {{ si_no(texto_opcional(src, 'recibe_constancia')) }} as recibe_constancia,
 
     -- ENTREGABLE SED (NULL mientras el Excel no traiga la columna)
-    cast({{ texto_opcional(src, 'edad') }} as numeric)            as edad,
+    case when trim({{ texto_opcional(src, 'edad') }}) ~ '^[0-9]+(\.[0-9]+)?$'
+        then cast(trim({{ texto_opcional(src, 'edad') }}) as numeric) end   as edad,  -- "-" u otro texto → vacío
     {{ nombre_propio(texto_opcional(src, 'nombres')) }}           as nombres,
     {{ nombre_propio(texto_opcional(src, 'apellidos')) }}         as apellidos,
     lower({{ texto_opcional(src, 'programa') }})                  as programa,

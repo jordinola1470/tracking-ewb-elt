@@ -29,7 +29,7 @@ ultimo as (
         docente_id,
         (array_agg(docente_nombre order by anio_lectivo desc) filter (where docente_nombre is not null))[1] as docente_nombre,
         (array_agg(genero         order by anio_lectivo desc) filter (where genero is not null))[1]         as genero,
-        (array_agg(cargo_rol order by anio_lectivo desc) filter (where cargo_rol is not null))[1] as cargo,  -- cargo: CARGO_ROL tal cual en la base
+        (array_agg(cargo_estandar order by anio_lectivo desc) filter (where cargo_estandar is not null))[1] as cargo,  -- cargo: CARGO_ROL (categorías SED)
         (array_agg(colegio_nombre order by anio_lectivo desc) filter (where colegio_nombre is not null))[1] as colegio,
         -- Último nivel de formación: el del año más reciente. Los retirados cuentan con el nivel del curso
         -- del que se retiraron (helpdesk); si ese año también tiene una fila activa, se usa la activa.
