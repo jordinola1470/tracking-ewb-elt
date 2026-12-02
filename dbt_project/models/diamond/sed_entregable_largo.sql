@@ -19,7 +19,8 @@ select
     {{ o_guion('c.cargo_estandar') }}                                as cargo,
     {{ o_guion('cast(c.edad as integer)') }}                         as edad,
     c.anio_lectivo                                                   as anio,
-    {{ o_guion('c.programa') }}                                      as programa,
+    -- Programa: 2026 trae el suyo (ewb_plus, ewb_two, ewb_presencial); los demás años son un solo programa → 'ewb'
+    coalesce(nullif(nullif(trim(c.programa), ''), '-'), 'ewb')         as programa,
     {{ nivel_cursado() }}                                            as nivel_cursado,
     {{ estado_finalizacion('c.retirado_segun_base', 'c.recibe_constancia') }} as estado_finalizacion,
     {{ puntaje_texto('c.score_salida') }}                            as es_salida
