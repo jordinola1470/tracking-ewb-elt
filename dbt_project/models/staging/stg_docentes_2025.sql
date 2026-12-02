@@ -51,6 +51,9 @@ select
     {% set src = source('raw_tracking_ewb', 'base_docentes_2025') %}
     case when trim({{ texto_opcional(src, 'edad') }}) ~ '^[0-9]+(\.[0-9]+)?$'
         then cast(trim({{ texto_opcional(src, 'edad') }}) as numeric) end   as edad,  -- "-" u otro texto → vacío
+    -- Tipo de documento (columna TIPO ID, agregada a la base 2025). Se lee con el nombre del mapeo (tipo_documento)
+    -- o con el nombre automático (tipo_id) si la base se cargó antes del mapeo; si no está, queda vacío
+    coalesce({{ texto_opcional(src, 'tipo_documento') }}, {{ texto_opcional(src, 'tipo_id') }}) as tipo_documento,
     {{ nombre_propio(texto_opcional(src, 'nombres')) }}           as nombres,
     {{ nombre_propio("nullif(concat_ws(' ', " ~ texto_opcional(src, 'primer_apellido') ~ ", " ~ texto_opcional(src, 'segundo_apellido') ~ "), '')") }} as apellidos,
     cast(null as varchar)                                          as programa,
