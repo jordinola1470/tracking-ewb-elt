@@ -56,6 +56,7 @@ mappings:
     PRIMER APELLIDO: "primer_apellido"
     SEGUNDO APELLIDO: "segundo_apellido"
     ID: "docente_id"
+    TIPO ID: "tipo_documento"
     GENERO: "genero"
     FECHA DE NACIMIENTO (DD/MM/AAAA): "fecha_nacimiento"
     CORREO ELECTRONICO: "correo_electronico"

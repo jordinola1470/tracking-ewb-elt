@@ -59,7 +59,7 @@ union all
 
 select
     docente_id,
-    cast(null as varchar) as tipo_documento,
+    tipo_documento,
     docente_nombre,
     genero,
     fecha_nacimiento,
