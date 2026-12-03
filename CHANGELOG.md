@@ -19,6 +19,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y l
 - `modelo_dimensional.md` reúne los tres documentos de la capa Gold (`columns_standardizer.md`, `fact_tables.md` y
   `fct_docentes_architecture.md`), actualizados a 2023-2026 y con `config/column_mapping.yaml` como única fuente del
   mapeo.
+- README: la sección «Tecnologías» pasa a **Stack tecnológico**, con versión y rol de cada herramienta del pipeline,
+  del tablero (TypeScript, React, Next.js, D3, Auth.js, postgres.js, ExcelJS) y de calidad y despliegue.
 
 ### Agregado (Perfiles · nivel MCER)
 - Tabla de docentes: columnas **MCER entrada** (primera prueba de entrada con nivel) y **MCER salida** (última prueba

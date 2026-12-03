@@ -20,7 +20,7 @@ seguir a cada docente a lo largo del tiempo. Las tablas finales alimentan el tab
 ## Contenido
 
 - [Arquitectura](#arquitectura)
-- [Tecnologías](#tecnologías)
+- [Stack tecnológico](#stack-tecnológico)
 - [Estructura del repositorio](#estructura-del-repositorio)
 - [Instalación](#instalación)
 - [Uso](#uso)
@@ -59,10 +59,47 @@ está en [docs/01_arquitectura/modelo_datos.md](docs/01_arquitectura/modelo_dato
 
 ---
 
-## Tecnologías
+## Stack tecnológico
 
-| Área | Herramientas |
-| :--- | :--- |
+Versiones fijadas en `uv.lock` (Python) y `tablero/package-lock.json` (tablero); las de esta tabla son las que se
+usan hoy.
+
+### Pipeline de datos (ELT)
+
+| Capa | Tecnología | Versión | Rol |
+| :--- | :--- | :--- | :--- |
+| Lenguaje | Python | 3.11 | Carga de los Excel y orquestación (`main.py`) |
+| Lectura de Excel | pandas · openpyxl | 2.3 · 3.1 | Leer las bases y el helpdesk |
+| Acceso a datos | SQLAlchemy · psycopg2 | 2.0 · 2.9 | Escribir en la capa Bronze (`raw`) |
+| Configuración | Pydantic Settings · PyYAML | 2.12 · 6.0 | Variables de entorno validadas y mapeo de columnas |
+| Transformación | dbt-core · dbt-postgres | 1.11 · 1.10 | Capas Silver, Gold y Diamante, con pruebas de datos |
+| Base de datos | PostgreSQL | 17 | Docker en local; Supabase en staging y producción |
+
+### Tablero
+
+| Capa | Tecnología | Versión | Rol |
+| :--- | :--- | :--- | :--- |
+| Lenguaje | TypeScript | 5.9 | Todo el código del tablero, con tipos |
+| Interfaz | React | 19.3 | Componentes de la pantalla (tarjetas, filtros, tablas) |
+| Framework | Next.js (App Router) | 16.4 | Páginas, servidor, rutas de API y despliegue |
+| Gráficos | D3 | 7.9 | Barras, dona, ejes y escalas |
+| Autenticación | Auth.js (next-auth) | 5 (beta) | Inicio de sesión con Google y Microsoft |
+| Datos | postgres.js | 4.1 | Lectura de las tablas `tab_*` con un rol de solo lectura |
+| Descargas | ExcelJS | 4.4 | Archivos Excel generados en el servidor |
+| Hospedaje | Vercel | — | Publicación del tablero |
+
+### Calidad, despliegue y operación
+
+| Área | Tecnología | Rol |
+| :--- | :--- | :--- |
+| Dependencias Python | uv 0.10 | Instalación exacta desde `uv.lock` |
+| Estilo y errores | ruff 0.17 · ESLint 9 | Lint de Python y del tablero |
+| Pruebas | pytest 9 · pruebas de dbt | Pruebas unitarias, de integración y de datos |
+| Control previo al commit | pre-commit 4.7 | Bloquea Excel, CSV y archivos `.env` |
+| Contenedores | Docker · GHCR | Imagen del pipeline, publicada por cada versión de `main` |
+| Integración y despliegue | GitHub Actions | CI en cada PR; CD a staging y producción (con aprobación) |
+
+--- | :--- |
 | Carga (EL) | Python 3.11, Pandas, SQLAlchemy, Pydantic |
 | Transformación (T) | dbt-core 1.11, dbt-postgres |
 | Base de datos | PostgreSQL 17 (Docker en local, Supabase en la nube) |
