@@ -33,8 +33,7 @@ select
     trim(cast(nivel_asignado as varchar)) as nivel_asignado,
 
     -- METRICAS / HECHOS
-    -- Las columnas de entrada 2026 traen contenido mezclado (niveles, puntajes y estados como 'Pendiente'):
-    -- el puntaje es el valor numérico de cualquiera de las dos y el MCER es el valor con forma de nivel.
+    -- Entrada 2026: el puntaje es el valor numérico y el MCER el valor con forma de nivel ("-" queda vacío).
     case
         when trim(cast(nivel_mcer_entrada_2026 as varchar)) ~ '^[0-9]+(\.[0-9]+)?$' then cast(trim(cast(nivel_mcer_entrada_2026 as varchar)) as numeric)
         when trim(cast(english_score_entrada_2026 as varchar)) ~ '^[0-9]+(\.[0-9]+)?$' then cast(trim(cast(english_score_entrada_2026 as varchar)) as numeric)

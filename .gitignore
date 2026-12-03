@@ -235,3 +235,6 @@ data/
 # Configuración local de herramientas
 .claude/
 dbt_project/.user.yml
+
+# Registros de dbt (no se versionan)
+dbt_project/logs/
