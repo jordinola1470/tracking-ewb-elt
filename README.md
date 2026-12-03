@@ -55,7 +55,7 @@ El proyecto sigue la **arquitectura Medallion**: cada capa tiene un esquema prop
 | 💎 Diamond | `public` | dbt (tablas) | `consolidado_historico`, `trazabilidad_historica` y tablas `tab_*` del tablero |
 
 El tablero no hace cálculos: lee las tablas `tab_*` ya calculadas por dbt. El detalle de cada capa, tabla y regla
-está en [docs/modelo_datos.md](docs/modelo_datos.md).
+está en [docs/01_arquitectura/modelo_datos.md](docs/01_arquitectura/modelo_datos.md).
 
 ---
 
@@ -80,11 +80,11 @@ tracking-ewb-elt/
 ├── src/                    # Ingestor, transformer, excepciones y estandarizador de columnas
 ├── infrastructure/         # Conexión a PostgreSQL
 ├── dbt_project/            # Modelos dbt: staging, marts, diamond y tablero; macros y pruebas
-├── tablero/                # Aplicación Next.js (ver tablero/README.md)
+├── tablero/                # Aplicación Next.js (ver docs/03_tablero/tablero.md)
 ├── scripts/                # Carga a producción con confirmación
 ├── sql/                    # Roles de mínimo privilegio en Supabase
 ├── tests/                  # Pruebas (pytest) y generador de datos ficticios
-├── docs/                   # Documentación interna
+├── docs/                   # Documentación, ordenada por importancia (ver Documentación)
 ├── .github/workflows/      # CI, CD y latido de Supabase
 ├── data/                   # Archivos de origen locales (no se versiona)
 └── .env.example            # Plantilla de variables de entorno
@@ -106,7 +106,7 @@ uv run pre-commit install     # bloquea Excel, CSV y .env antes de cada commit
 
 Coloca los archivos de origen en `data/`, con los nombres definidos en `config/sources.yaml`. Las fuentes de
 referencia (lista oficial de IED y alertas del helpdesk) se describen en
-[docs/modelo_datos.md](docs/modelo_datos.md#fuentes-de-referencia). Todos se obtienen por canal interno.
+[docs/01_arquitectura/modelo_datos.md](docs/01_arquitectura/modelo_datos.md#fuentes-de-referencia). Todos se obtienen por canal interno.
 
 ---
 
@@ -139,16 +139,16 @@ uv run python main.py transformar                 # reconstruye staging, marts y
 
 ## Tablero
 
-Aplicación Next.js en [`tablero/`](tablero/README.md), publicada en Vercel con inicio de sesión (Auth.js).
+Aplicación Next.js en [`tablero/`](tablero/), publicada en Vercel con inicio de sesión (Auth.js).
 
 | Pestaña | Contenido |
 | :--- | :--- |
 | **Analítica · Histórico** | Constancia por año, permanencia, IED atendidas, docentes por cargo y último nivel cursado |
 | **Analítica · Por año** | Indicadores del año, nivel de formación, constancia por nivel y cargo, pruebas presentadas |
-| **Perfiles** | Búsqueda y filtros de docentes, con la ficha y el historial de cada uno |
-| **Reporte** | Fact sheet del programa con descarga en PDF |
+| **Perfiles** | Búsqueda y filtros de docentes, con la ficha y el historial de cada uno, y descarga en Excel |
+| **Reporte** | Descarga del entregable SED (formatos ancho y largo); el fact sheet está desactivado |
 
-Diseño, paleta y guía de archivos en [tablero/README.md](tablero/README.md).
+Diseño, paleta y guía de archivos en [docs/03_tablero/tablero.md](docs/03_tablero/tablero.md).
 
 ---
 
@@ -164,7 +164,7 @@ Diseño, paleta y guía de archivos en [tablero/README.md](tablero/README.md).
   aprobación para producción.
 - **Datos:** se cargan a producción con `scripts/cargar_prod.sh`, que pide confirmación.
 
-Entornos, seguridad, reversa de versiones y tareas recurrentes en [docs/operacion.md](docs/operacion.md).
+Entornos, seguridad, reversa de versiones y tareas recurrentes en [docs/02_operacion/operacion.md](docs/02_operacion/operacion.md).
 
 ---
 
@@ -193,14 +193,20 @@ Las pruebas de datos de dbt reportan solo cantidades, nunca valores.
 
 ## Documentación
 
-| Documento | Contenido |
-| :--- | :--- |
-| [docs/modelo_datos.md](docs/modelo_datos.md) | Capas, tablas, reglas de transformación y fuentes de referencia |
-| [docs/operacion.md](docs/operacion.md) | Entornos, seguridad, despliegue y operación |
-| [docs/supabase_activar_manual.md](docs/supabase_activar_manual.md) | Qué hacer si Supabase avisa de inactividad |
-| [docs/INSTRUCCIONES_ANALITICA.md](docs/INSTRUCCIONES_ANALITICA.md) | Manual de consultas analíticas (SQL) |
-| [docs/README.md](docs/README.md) | Índice completo de la documentación interna |
-| [CHANGELOG.md](CHANGELOG.md) | Historial de cambios |
+Toda la documentación está en `docs/`, en carpetas numeradas por importancia. Este README es el único índice.
+
+| Carpeta | Documento | Contenido |
+| :--- | :--- | :--- |
+| `01_arquitectura` | [modelo_datos.md](docs/01_arquitectura/modelo_datos.md) | Capas, tablas, reglas de transformación y fuentes de referencia |
+| | [modelo_dimensional.md](docs/01_arquitectura/modelo_dimensional.md) | Esquema de estrella de la capa Gold (`fct_docentes` y dimensiones) |
+| `02_operacion` | [operacion.md](docs/02_operacion/operacion.md) | Entornos, seguridad, despliegue y tareas recurrentes |
+| | [supabase_activar_manual.md](docs/02_operacion/supabase_activar_manual.md) | Qué hacer si Supabase avisa de inactividad |
+| `03_tablero` | [tablero.md](docs/03_tablero/tablero.md) | Aplicación del tablero: estructura, diseño, paleta y qué archivo editar |
+| `04_entregables` | [entregable_sed.md](docs/04_entregables/entregable_sed.md) | Entregable SED: formatos ancho y largo y sus reglas |
+| `05_analitica` | [consultas_sql.md](docs/05_analitica/consultas_sql.md) | Consultas SQL de ejemplo sobre la capa Gold |
+| | [fact_sheet.md](docs/05_analitica/fact_sheet.md) | Consultas de negocio del fact sheet |
+| `99_historial` | [2026-11-26_cambios_bases.md](docs/99_historial/2026-11-26_cambios_bases.md) | Registro de los cambios en las bases (nov. 2026) |
+| — | [CHANGELOG.md](CHANGELOG.md) | Historial de cambios del código |
 
 ---
 

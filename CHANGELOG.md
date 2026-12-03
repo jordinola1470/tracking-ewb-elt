@@ -10,6 +10,16 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y l
 
 ## [Sin publicar]
 
+### Cambiado (documentación)
+- Toda la documentación en `docs/`, en carpetas numeradas por importancia: `01_arquitectura`, `02_operacion`,
+  `03_tablero`, `04_entregables`, `05_analitica` y `99_historial`. Nombres en minúscula y sin emojis; cada documento
+  enlaza al índice.
+- Un solo README (el de la raíz, que es el índice): se elimina `docs/README.md` y `tablero/README.md` pasa a
+  `docs/03_tablero/tablero.md`.
+- `modelo_dimensional.md` reúne los tres documentos de la capa Gold (`columns_standardizer.md`, `fact_tables.md` y
+  `fct_docentes_architecture.md`), actualizados a 2023-2026 y con `config/column_mapping.yaml` como única fuente del
+  mapeo.
+
 ### Agregado (Perfiles · nivel MCER)
 - Tabla de docentes: columnas **MCER entrada** (primera prueba de entrada con nivel) y **MCER salida** (última prueba
   de salida con nivel). Historial por año: **MCER entrada** y **MCER salida** de cada año. Solo el nivel, tal cual viene

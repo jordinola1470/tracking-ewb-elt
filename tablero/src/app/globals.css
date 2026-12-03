@@ -1,5 +1,5 @@
 /* Diseño del tablero: variables (colores, tipografía, espacios) y clases de los componentes. */
-/* ── Paleta institucional (ver tablero/README.md → "Paleta de colores") ──────────────
+/* ── Paleta institucional (ver docs/03_tablero/tablero.md → "Paleta de colores") ──────────────
    Base: azul petróleo #0C343D + verde #40984C, fondo gris claro y tarjetas blancas. */
 .tablero {
   /* Colores base */

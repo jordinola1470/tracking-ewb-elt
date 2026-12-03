@@ -1,5 +1,7 @@
 # Entregable SED (2023-2026)
 
+> Parte de la [documentación del proyecto](../../README.md#documentación).
+
 Base consolidada de las personas formadas en la estrategia entre 2023 y 2026, para entregar a la SED.
 Se construye en la capa Diamante (`public`) sobre `consolidado_historico`, en dos versiones.
 

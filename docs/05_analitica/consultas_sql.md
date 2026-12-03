@@ -1,6 +1,8 @@
-# 📊 Manual de Consultas Analíticas (Star Schema)
+# Consultas analíticas (SQL)
 
-Este documento es una guía rápida para que analistas y científicos de datos interactúen con la capa **Gold (`marts`)** del proyecto *Tracking EwB IA*. Al estar diseñado bajo un modelo de **Esquema de Estrella**, todas las consultas transversales deben girar en torno a la tabla de hechos (`fct_docentes`), apoyándose en cruces (`JOIN`) con sus dimensiones correspondientes.
+> Parte de la [documentación del proyecto](../../README.md#documentación).
+
+Este documento es una guía rápida para que analistas y científicos de datos interactúen con la capa **Gold (`marts`)** del proyecto *tracking-ewb-elt*. Al estar diseñado bajo un modelo de **Esquema de Estrella**, todas las consultas transversales deben girar en torno a la tabla de hechos (`fct_docentes`), apoyándose en cruces (`JOIN`) con sus dimensiones correspondientes.
 
 ---
 

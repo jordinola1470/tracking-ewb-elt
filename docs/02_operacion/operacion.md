@@ -1,6 +1,6 @@
 # Operación y despliegue
 
-Entornos, seguridad, despliegue y tareas recurrentes. Para la visión general, ver el [README](../README.md).
+Entornos, seguridad, despliegue y tareas recurrentes. Para la visión general, ver el [README](../../README.md).
 
 ---
 
@@ -31,7 +31,7 @@ docker run --rm --env-file .env.entorno_staging tracking-ewb-elt:local transform
 - **Data API desactivada:** las tablas no se publican en internet. RLS automático en `public`.
 - **Pipeline:** conexión por *Session pooler* (IPv4, puerto 5432) con `DB_SSLMODE=require`.
 - **Tablero:** *Transaction pooler* (puerto 6543), con las consultas una por una.
-- **Roles de mínimo privilegio** ([`sql/roles_supabase.sql`](../sql/roles_supabase.sql)); las contraseñas se fijan
+- **Roles de mínimo privilegio** ([`sql/roles_supabase.sql`](../../sql/roles_supabase.sql)); las contraseñas se fijan
   con `\password` en `psql`, nunca en archivos:
   - `ewb_pipeline`: dueño de `raw`, `staging` y `marts`; construye `public`.
   - `ewb_tablero`: solo lectura de `public` (política RLS creada por la macro `permitir_lectura_tablero` en cada
@@ -42,7 +42,7 @@ docker run --rm --env-file .env.entorno_staging tracking-ewb-elt:local transform
 
 ## Despliegue (CD)
 
-El flujo [CD](../.github/workflows/cd.yml) se activa cuando **CI termina en verde sobre `main`**, con cualquier
+El flujo [CD](../../.github/workflows/cd.yml) se activa cuando **CI termina en verde sobre `main`**, con cualquier
 cambio:
 
 1. Publica **una** imagen en GHCR: `ghcr.io/jordinola1470/tracking-ewb-elt:<commit de 7 caracteres>`.
@@ -85,7 +85,7 @@ El tablero guarda los datos en memoria hasta 10 minutos: los cambios pueden tard
 ## Mantener Supabase activo
 
 El plan gratuito de Supabase pausa los proyectos con poca actividad en 7 días. El flujo
-[Mantener Supabase activo](../.github/workflows/mantener_activo.yml):
+[Mantener Supabase activo](../../.github/workflows/mantener_activo.yml):
 
 - Corre **dos veces al día** (11:17 y 23:17 UTC; 6:17 a. m. y 6:17 p. m. en Colombia) en staging y producción.
 - Hace una consulta mínima de solo lectura con `ewb_tablero` y reintenta hasta 3 veces si falla la red.

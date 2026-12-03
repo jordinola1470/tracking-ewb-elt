@@ -1,7 +1,7 @@
 # Modelo de datos
 
 Detalle de las capas, las tablas y las reglas de transformación del pipeline. Para la visión general, ver el
-[README](../README.md).
+[README](../../README.md).
 
 ---
 
@@ -33,8 +33,8 @@ Modelo dimensional (esquema estrella):
 | `fct_docentes` | Tabla de hechos: puntajes de entrada y salida, asistencia y llaves a las dimensiones |
 | `fct_helpdesk_retiros` | Nivel del curso del que se retiró cada docente, por año (helpdesk) |
 
-Más detalle en [fct_docentes_architecture.md](fct_docentes_architecture.md) y [fact_tables.md](fact_tables.md).
-Consultas de ejemplo en [INSTRUCCIONES_ANALITICA.md](INSTRUCCIONES_ANALITICA.md).
+Más detalle en [modelo_dimensional.md](modelo_dimensional.md).
+Consultas de ejemplo en [consultas_sql.md](../05_analitica/consultas_sql.md).
 
 ### 💎 Diamond (`public`)
 Tablas finales para el tablero y la analítica:
@@ -94,7 +94,7 @@ Se deriva de `cargo_rol`, sin distinguir mayúsculas. Los NULL se conservan.
 ## Estandarización en staging
 
 Las columnas de texto de `stg_docentes_*` se normalizan con `trim()` y con las macros de
-[`macros/estandarizar.sql`](../dbt_project/macros/estandarizar.sql):
+[`macros/estandarizar.sql`](../../dbt_project/macros/estandarizar.sql):
 
 - **Nombres de docentes:** mayúscula inicial y partículas en minúscula («María del Carmen Pérez»).
 - **Correos:** en minúscula.
@@ -136,7 +136,7 @@ Ninguna de estas fuentes se sube al repositorio: viven en `data/` y se obtienen 
 
 ## Mapeo de columnas entre años
 
-`ColumnStandardizer` (ver [columns_standardizer.md](columns_standardizer.md)) lleva cada encabezado del Excel a
+`ColumnStandardizer` (ver [modelo_dimensional.md](modelo_dimensional.md#estandarización-de-columnas-entre-años)) lleva cada encabezado del Excel a
 una etiqueta canónica, según `config/column_mapping.yaml`:
 
 | Dimensión | Etiqueta estándar | 2023 | 2024 | 2025 |
@@ -186,5 +186,5 @@ Construidas sobre `consolidado_historico`. El tablero solo filtra y dibuja; todo
 - **Nivel de formación** en el tablero = `nivel_estandar`. El último nivel de cada docente es el del año más
   reciente; los retirados cuentan con el nivel del curso del que se retiraron.
 - Las reglas de lectura (constancia, retirado, prueba presentada, orden de niveles y de MCER) están en un solo
-  lugar: [`macros/reglas_tablero.sql`](../dbt_project/macros/reglas_tablero.sql).
-- El contenido del fact sheet está descrito en [FACT_SHEET_ANALITICA.md](FACT_SHEET_ANALITICA.md).
+  lugar: [`macros/reglas_tablero.sql`](../../dbt_project/macros/reglas_tablero.sql).
+- El contenido del fact sheet está descrito en [fact_sheet.md](../05_analitica/fact_sheet.md).

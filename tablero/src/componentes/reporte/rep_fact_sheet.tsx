@@ -1,6 +1,6 @@
 "use client";
 // Componente: rep_fact_sheet (pestaña Reporte).
-// Fact sheet con las 8 secciones de docs/FACT_SHEET_ANALITICA.md, con datos 2023–2026 y reglas actuales.
+// Fact sheet con las 8 secciones de docs/05_analitica/fact_sheet.md, con datos 2023–2026 y reglas actuales.
 // Fuentes: tab_fs_resumen, tab_fs_anio, tab_fs_distribucion (solo agregados; sin datos de personas).
 // "Descargar PDF" usa la impresión del navegador ("Guardar como PDF") con los estilos del tablero (ver @media print).
 import Image from "next/image";

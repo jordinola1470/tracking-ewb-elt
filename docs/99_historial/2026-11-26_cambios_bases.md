@@ -1,5 +1,7 @@
 # Contexto de cambios — Bases EwB 2023, 2024, 2025 y 2026
 
+> Parte de la [documentación del proyecto](../../README.md#documentación).
+
 Registro de los cambios aplicados en la limpieza y armonización de las bases de English without Borders (EwB), como contexto para la actualización del código del ELT. Período de trabajo: 20 al 26 de noviembre de 2026.
 
 ## 1. Archivos y fuentes

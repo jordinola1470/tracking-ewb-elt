@@ -1,5 +1,7 @@
 # Tablero · Formación docente en inglés
 
+> Parte de la [documentación del proyecto](../../README.md#documentación).
+
 Aplicación **Next.js** con inicio de sesión (**Auth.js**: Google y Microsoft), publicada en **Vercel**.
 Lee las tablas finales `tab_*` de Supabase con el rol de **solo lectura** `ewb_tablero`.
 **El tablero no calcula:** todos los cálculos están en dbt (`dbt_project/models/tablero/`); aquí solo se filtra por año y se dibuja.

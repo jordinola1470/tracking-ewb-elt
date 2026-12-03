@@ -1,5 +1,7 @@
 # Mantener Supabase activo a mano (si falla el latido)
 
+> Parte de la [documentación del proyecto](../../README.md#documentación).
+
 Supabase **pausa los proyectos gratuitos** que muestran poca actividad durante 7 días. Según su documentación,
 bastan «unas pocas peticiones a la base cada día». El flujo automático **Mantener Supabase activo** de GitHub
 hace eso dos veces al día (6:17 a. m. y 6:17 p. m., hora de Colombia). Usa esta guía si ese flujo falla o si

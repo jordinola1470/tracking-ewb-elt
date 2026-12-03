@@ -1,4 +1,6 @@
-# 📊 Fact Sheet EwB — Business Analytics sobre `public.consolidado_historico`
+# Fact sheet: consultas de negocio sobre `public.consolidado_historico`
+
+> Parte de la [documentación del proyecto](../../README.md#documentación).
 
 Hechos claros (no estadística) para responder preguntas de negocio sobre los participantes del programa *English without Borders* 2023-2025. Cada consulta es independiente: se copia, se pega en el cliente SQL y se ejecuta.
 
