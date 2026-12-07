@@ -1,9 +1,17 @@
--- Entregable SED · versión ANCHA: una fila por persona formada (2023-2026), en el orden de columnas pedido.
--- Identificación: el último dato disponible (año más reciente con valor). En 2026, si el docente está en dos
--- programas, se conserva la última versión del participante: la fila de ewb_two o ewb_presencial, no la de ewb_plus.
--- Resumen: ES y nivel MCER de entrada = primera prueba de entrada registrada; de salida = última prueba de salida.
--- Por año: nivel cursado, estado al cierre y ES de salida; 'No aplica' si no participó ese año.
+-- Entregable SED · versión ANCHA
+-- Una fila por persona formada (2023-2026), tomada de consolidado_historico, en el orden de columnas pedido.
+-- Reglas:
+--   · Identificación: el último dato disponible (año más reciente con valor). En 2026, si el docente está en dos
+--     programas, manda la fila que no es ewb_plus (última versión del participante).
+--   · ES y nivel MCER: entrada = primera prueba de entrada registrada; salida = última prueba de salida.
+--   · Por año: nivel cursado, estado al cierre y ES de salida; 'No aplica' si no participó ese año.
+-- Todas las columnas son texto; un dato faltante se muestra como '-'.
 {% set anios = [2023, 2024, 2025, 2026] %}
+{% set identificacion = [
+    ('codigo_dane', 'dane'), ('colegio_nombre', 'ied'), ('tipo_documento', 'tipo_documento'),
+    ('genero', 'sexo'), ('cargo_estandar', 'cargo'), ('edad', 'edad')
+] %}
+
 with c as (
     select
         *,
@@ -17,13 +25,13 @@ with c as (
 persona as (
     select
         docente_id,
-        (array_agg(codigo_dane    order by anio_lectivo desc, prioridad) filter (where codigo_dane is not null))[1]    as dane,
-        (array_agg(colegio_nombre order by anio_lectivo desc, prioridad) filter (where colegio_nombre is not null))[1] as ied,
-        (array_agg(tipo_documento order by anio_lectivo desc, prioridad) filter (where tipo_documento is not null))[1] as tipo_documento,
-        (array_agg(genero         order by anio_lectivo desc, prioridad) filter (where genero is not null))[1]         as sexo,
-        (array_agg(cargo_estandar order by anio_lectivo desc, prioridad) filter (where cargo_estandar is not null))[1] as cargo,
-        (array_agg(edad           order by anio_lectivo desc, prioridad) filter (where edad is not null))[1]           as edad,
-        count(distinct anio_lectivo)                                                                                  as total_anios_participando
+        {%- for col, alias in identificacion %}
+        (array_agg({{ col }} order by anio_lectivo desc, prioridad) filter (where {{ col }} is not null))[1] as {{ alias }},
+        {%- endfor %}
+        -- Nombres y apellidos de la misma fila (no se mezclan años)
+        (array_agg(nombres   order by anio_lectivo desc, prioridad) filter (where nombres is not null or apellidos is not null))[1] as nombres,
+        (array_agg(apellidos order by anio_lectivo desc, prioridad) filter (where nombres is not null or apellidos is not null))[1] as apellidos,
+        count(distinct anio_lectivo)                                  as total_anios_participando
     from c
     group by docente_id
 ),
@@ -43,7 +51,7 @@ salida as (
     order by docente_id, anio_lectivo desc, prioridad asc
 ),
 
--- Una fila por docente y año: en 2026 manda la que no es ewb_plus; luego la no retirada y la de nivel más alto
+-- Una fila por docente y año: manda la que no es ewb_plus; luego la no retirada y la de nivel más alto
 por_anio as (
     select distinct on (docente_id, anio_lectivo)
         docente_id,
@@ -55,6 +63,7 @@ por_anio as (
     order by docente_id, anio_lectivo, prioridad, retirado_segun_base, case when orden < 98 then orden end desc nulls last
 ),
 
+-- Columnas por año (nivel cursado, estado y ES de salida de 2023 a 2026)
 pivote as (
     select
         docente_id
@@ -68,22 +77,27 @@ pivote as (
 )
 
 select
-    -- Orden alfabético con ICU (igual en cualquier servidor): local y producción numeran igual
-    row_number() over (order by n.apellidos collate "und-x-icu", n.nombres collate "und-x-icu", p.docente_id)::int as no,
+    -- N.º de fila: orden alfabético por apellidos (ICU: local y producción numeran igual)
+    row_number() over (order by p.apellidos collate "und-x-icu", p.nombres collate "und-x-icu", p.docente_id)::int as no,
+
+    -- Identificación
     {{ o_guion('p.dane') }}                                           as dane,
     {{ o_guion('p.ied') }}                                            as ied,
     {{ o_guion('p.tipo_documento') }}                                 as tipo_documento,
     p.docente_id                                                      as numero_documento,
-    {{ o_guion('n.nombres') }}                                        as nombres,
-    {{ o_guion('n.apellidos') }}                                      as apellidos,
+    {{ o_guion('p.nombres') }}                                        as nombres,
+    {{ o_guion('p.apellidos') }}                                      as apellidos,
     {{ o_guion('p.sexo') }}                                           as sexo,
     {{ o_guion('p.cargo') }}                                          as cargo,
     {{ o_guion('cast(p.edad as integer)') }}                          as edad,
     p.total_anios_participando::int                                   as total_anios_participando,
+
+    -- Resumen de pruebas
     {{ puntaje_texto('e.score_entrada') }}                            as es_entrada,
     {{ puntaje_texto('s.score_salida') }}                             as es_salida,
-    coalesce({{ mcer_etiqueta('e.mcer_entrada') }}, '-')   as nivel_mcer_entrada,
-    coalesce({{ mcer_etiqueta('s.mcer_salida') }}, '-')    as nivel_mcer_salida
+    {{ o_guion(mcer_etiqueta('e.mcer_entrada')) }}                    as nivel_mcer_entrada,
+    {{ o_guion(mcer_etiqueta('s.mcer_salida')) }}                     as nivel_mcer_salida
+    {#- Por año: nivel cursado, estado y ES de salida de 2023 a 2026 #}
     {%- for a in anios %},
     v.nivel_cursado_{{ a }},
     v.estado_finalizacion_{{ a }},
@@ -91,6 +105,5 @@ select
     {%- endfor %}
 from persona p
 join pivote v using (docente_id)
-left join {{ ref('int_sed_nombres') }} n using (docente_id)
 left join entrada e using (docente_id)
 left join salida s using (docente_id)

@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import patch, MagicMock
 from pathlib import Path
-from src.exceptions import (ConfigFileNotFoundError, SourceKeyNotFoundError, PhysicalDataFileNotFoundError)
+from src.exceptions import (ConfigFileNotFoundError)
 from config.constants import DataConfig 
 
 # ==============================================================================
@@ -49,51 +49,6 @@ def test_load_from_yaml_contenido_invalido():
             with patch("yaml.safe_load", return_value={}): 
                 with pytest.raises(ConfigFileNotFoundError, match="es inválido"):
                     DataConfig()
-
-
-# ==============================================================================
-# TESTS DE LÓGICA DE RUTAS (MÉTODO get_file_path)
-# Aquí probamos cómo la clase busca y construye las rutas de los archivos.
-# ==============================================================================
-
-def test_get_file_path_exito():
-    """
-    OBJETIVO: Validar la construcción de rutas dinámicas.
-    FUNCIONAMIENTO: Parchamos el cargador para inyectar una base de datos ficticia.
-    Validamos que el resultado sea un objeto Path y que la ruta sea la correcta.
-    """
-    # Usamos un parche en el método para evitar leer el disco en el __init__
-    with patch.object(DataConfig, '_load_from_yaml', return_value={"db": "base.csv"}):
-        config = DataConfig()
-        # Simulamos que el archivo físico FINAL (el .csv) sí existe
-        with patch("pathlib.Path.exists", return_value=True):
-            resultado = config.get_file_path("db")
-            assert isinstance(resultado, Path)
-            assert str(resultado).endswith("base.csv")
-
-def test_get_file_path_clave_no_existe():
-    """
-    OBJETIVO: Validar SourceKeyNotFoundError.
-    FUNCIONAMIENTO: Pedimos una clave que no está en nuestro diccionario ficticio.
-    Debe disparar el error de 'fuente no definida'.
-    """
-    with patch.object(DataConfig, '_load_from_yaml', return_value={"db": "base.csv"}):
-        config = DataConfig()
-        with pytest.raises(SourceKeyNotFoundError, match="no está definida"):
-            config.get_file_path("clave_que_no_existe")
-
-def test_get_file_path_archivo_fisico_no_existe():
-    """
-    OBJETIVO: Validar PhysicalDataFileNotFoundError.
-    FUNCIONAMIENTO: La clave existe en el YAML, pero el archivo NO está en la carpeta.
-    Validamos que verifique la existencia física antes de devolver la ruta.
-    """
-    with patch.object(DataConfig, '_load_from_yaml', return_value={"db": "base.csv"}):
-        config = DataConfig()
-        # Forzamos que el archivo físico NO exista
-        with patch("pathlib.Path.exists", return_value=False):
-            with pytest.raises(PhysicalDataFileNotFoundError, match="El archivo físico no existe"):
-                config.get_file_path("db")
 
 
 # ==============================================================================

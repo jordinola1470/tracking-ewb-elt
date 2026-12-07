@@ -1,6 +1,6 @@
 import yaml
 
-from src.exceptions import (ConfigFileNotFoundError, SourceKeyNotFoundError,PhysicalDataFileNotFoundError)
+from src.exceptions import (ConfigFileNotFoundError)
 from config.settings import settings
 from typing import Dict
 from pathlib import Path
@@ -39,21 +39,6 @@ class DataConfig:
             return sources
 
             
-    def get_file_path(self,key_name:str) -> Path:
-        '''
-        Devuelve la ruta completa de donde se ubica una base, pero tomando en cuenta su nombre logico registrado en el sources.yaml
-        '''
-        filename = self._sources_map.get(key_name)
-        if not filename:
-            raise SourceKeyNotFoundError(f"La fuente '{key_name}' no está definida en sources.yaml")
-
-        full_path = self.DATA_DIR / filename
-
-        if not full_path.exists():
-            raise PhysicalDataFileNotFoundError(f"El archivo físico no existe en: {full_path}")
-
-        return full_path
-
     def get_sheet_name(self, key_name: str):
         '''
         Devuelve la hoja de Excel a leer para una fuente según la sección 'sheets' del sources.yaml.

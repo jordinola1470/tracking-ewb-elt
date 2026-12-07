@@ -33,6 +33,13 @@ class Ingestor:
 
     def __init__(self):
         self.sources = data_config.all_sources
+        # Avisos de archivos que faltan: la carga sigue con la última versión en raw y main.py los muestra al final
+        self.alertas: list[str] = []
+
+    def _alerta(self, mensaje: str) -> str:
+        """Registra un aviso para el resumen final de la carga y lo devuelve para el registro del paso."""
+        self.alertas.append(mensaje)
+        return f"⚠️  {mensaje}"
 
     # ------------------------------------------------------------------ utilidades
     def _extract_year_from_key(self, key_name: str) -> int:
@@ -222,8 +229,8 @@ class Ingestor:
 
     def cargar_referencia_ied(self) -> str:
         """
-        Carga (reemplaza) raw.referencia_ied. Si el archivo no existe, deja la tabla creada y vacía
-        para que dbt funcione igual (los nombres quedan con el formato estándar, sin el oficial).
+        Carga (reemplaza) raw.referencia_ied. Si el archivo no existe, conserva la última versión cargada
+        (o crea la tabla vacía si nunca se cargó) y registra una alerta.
         """
         tabla = f"raw.{self.TABLA_REFERENCIA_IED}"
         try:
@@ -235,7 +242,9 @@ class Ingestor:
                         df.to_sql(name=self.TABLA_REFERENCIA_IED, con=conn, schema="raw", if_exists="fail", index=False)
                         return f"🏫 Referencia IED: {len(df)} instituciones oficiales cargadas"
                     conn.execute(text(f"CREATE TABLE IF NOT EXISTS {tabla} (colegio_oficial text, codigo_dane text)"))
-                    return "🏫 Referencia IED: no se encontró el archivo; se usan los nombres con formato estándar"
+                    return self._alerta(
+                        f"Referencia IED: no se encontró {self.RUTA_REFERENCIA_IED}; se usa la última versión cargada en raw"
+                    )
         except Exception as e:
             raise DatabaseLoadError(f"Error al cargar la referencia de IED: {self._mensaje_seguro(e)}") from e
 
@@ -275,7 +284,7 @@ class Ingestor:
     def cargar_helpdesk(self) -> str:
         """
         Carga (reemplaza) raw.helpdesk_alertas con todos los CSV de data/helpdesk_data.
-        Si no hay archivos, deja la tabla creada (vacía si no existía) para que dbt funcione igual.
+        Si no hay archivos, conserva la última versión cargada (o crea la tabla vacía) y registra una alerta.
         """
         tabla = f"raw.{self.TABLA_HELPDESK}"
         try:
@@ -292,7 +301,9 @@ class Ingestor:
                         f"CREATE TABLE IF NOT EXISTS {tabla} (archivo text, fila bigint, docente_id text, "
                         "grupo_antes text, grupo_despues text, fecha_alerta text)"
                     ))
-                    return "🛟 Helpdesk: no se encontraron archivos; los retirados quedan sin nivel del curso"
+                    return self._alerta(
+                        f"Helpdesk (alertas): no hay CSV en {self.CARPETA_HELPDESK}; se usa la última versión cargada en raw"
+                    )
         except BaseProjectException:
             raise
         except Exception as e:
@@ -347,7 +358,7 @@ class Ingestor:
     def cargar_helpdesk_matricula(self) -> str:
         """
         Carga (reemplaza) raw.helpdesk_matricula con los Excel de data/helpdesk_data.
-        Si no hay archivos, deja la tabla creada (vacía si no existía) para que dbt funcione igual.
+        Si no hay archivos, conserva la última versión cargada (o crea la tabla vacía) y registra una alerta.
         """
         tabla = f"raw.{self.TABLA_MATRICULA}"
         try:
@@ -364,7 +375,9 @@ class Ingestor:
                         f"CREATE TABLE IF NOT EXISTS {tabla} (archivo text, anio_lectivo bigint, docente_id text, "
                         "grupo text, curso text, nivel text)"
                     ))
-                    return "🛟 Helpdesk (matrícula): no se encontraron archivos Excel"
+                    return self._alerta(
+                        f"Helpdesk (matrícula): no hay Excel en {self.CARPETA_HELPDESK}; se usa la última versión cargada en raw"
+                    )
         except BaseProjectException:
             raise
         except Exception as e:

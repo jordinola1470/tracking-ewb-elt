@@ -34,7 +34,6 @@ dev = [
 
 [tool.ruff]
 target-version = "py311"
-extend-exclude = ["tests/append.ipynb"]
 
 [tool.ruff.lint]
 # Modo básico: solo errores reales (sintaxis, nombres no definidos, imports o variables sin usar)

@@ -1,6 +1,7 @@
 from pathlib import Path
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import URL
 from functools import lru_cache
 
 class Settings(BaseSettings):
@@ -39,14 +40,18 @@ class Settings(BaseSettings):
     @property
     def postgres_dsn(self) -> str: 
         """
-        Única conexión necesaria para ELT (Pandas, DBT, Scripts).
-        Usa el driver estándar (psycopg2).
+        Cadena de conexión de la carga a raw (Pandas y SQLAlchemy con psycopg2).
+        URL.create escapa usuario y contraseña: caracteres como @ : / # ? no rompen la conexión.
         """
-        return (
-            f"postgresql+psycopg2://{self.postgres_user}:{self.postgres_password}"
-            f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
-            f"?sslmode={self.postgres_sslmode}"
-        )
+        return URL.create(
+            "postgresql+psycopg2",
+            username=self.postgres_user,
+            password=self.postgres_password,
+            host=self.postgres_host,
+            port=self.postgres_port,
+            database=self.postgres_db,
+            query={"sslmode": self.postgres_sslmode},
+        ).render_as_string(hide_password=False)
     
 # Implementación de Singleton mediante caché de nivel de función.
 # Se utiliza get_settings como punto de entrada único a la configuración,
