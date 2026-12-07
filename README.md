@@ -50,7 +50,7 @@ El proyecto sigue la **arquitectura Medallion**: cada capa tiene un esquema prop
 | Capa | Esquema | Herramienta | Contenido |
 | :--- | :--- | :--- | :--- |
 | 🟤 Bronze | `raw` | Python (Pandas, SQLAlchemy) | Datos de origen sin transformar, con control de cambios por huella SHA-256 |
-| ⚪️ Silver | `staging` | dbt (vistas) | Tipos de datos, limpieza y estandarización de texto |
+| ⚪️ Silver | `staging` | dbt (vistas) | Toda la limpieza y el enriquecimiento: tipos de datos, texto estandarizado, duplicados, nombres y apellidos por separado y nivel de helpdesk por docente y año |
 | 🟡 Gold | `marts` | dbt (tablas) | Modelo dimensional: `dim_*` y `fct_*` |
 | 💎 Diamond | `public` | dbt (tablas) | `consolidado_historico`, `trazabilidad_historica` y tablas `tab_*` del tablero |
 

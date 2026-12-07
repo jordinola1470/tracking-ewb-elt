@@ -24,7 +24,13 @@ def _cargar(anio: int | None, forzar: bool) -> None:
     print(f"   {ingestor_pipeline.cargar_referencia_ied()}")
     print(f"   {ingestor_pipeline.cargar_helpdesk()}")
     print(f"   {ingestor_pipeline.cargar_helpdesk_matricula()}")
-    print("✅ Carga terminada. Ejecuta `transformar` para actualizar las tablas finales.")
+    if ingestor_pipeline.alertas:
+        print(f"⚠️  Carga terminada con {len(ingestor_pipeline.alertas)} alerta(s) (se usó la última versión cargada):")
+        for alerta in ingestor_pipeline.alertas:
+            print(f"   - {alerta}")
+    else:
+        print("✅ Carga terminada.")
+    print("   Ejecuta `transformar` para actualizar las tablas finales.")
 
 
 def _transformar() -> None:

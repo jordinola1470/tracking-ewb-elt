@@ -11,7 +11,7 @@ select distinct on (docente_id, anio_lectivo)
     cargo_estandar,
     nivel_estandar,
     case when {{ orden_nivel('nivel_estandar') }} < 98 then {{ orden_nivel('nivel_estandar') }} end as orden_nivel,
-    {{ es_retirado() }}                                   as es_retirado,
+    es_retirado,
     {{ orden_mcer('mcer_entrada') }}                      as mcer_entrada_orden,
     {{ orden_mcer('mcer_salida') }}                       as mcer_salida_orden,
     mcer_salida,
@@ -21,5 +21,5 @@ select distinct on (docente_id, anio_lectivo)
     asistencia_porcentaje_fix                             as asistencia
 from {{ ref('consolidado_historico') }}
 where docente_id is not null
-order by docente_id, anio_lectivo, {{ es_retirado() }} asc,
+order by docente_id, anio_lectivo, es_retirado asc,
     case when {{ orden_nivel('nivel_estandar') }} < 98 then {{ orden_nivel('nivel_estandar') }} else -1 end desc

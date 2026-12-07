@@ -54,7 +54,7 @@ def base_2023() -> pd.DataFrame:
     for idx, d in enumerate(DOCENTES):
         c = _comunes(d)
         filas.append({
-            "PARTICIPANTE": c["nombre"], "ID": d["id"], "TIPO ID": "CC", "GENERO": "F",
+            "PARTICIPANTE": c["nombre"], "NOMBRES": "Docente", "APELLIDOS": f"Prueba {d['n']}", "ID": d["id"], "TIPO ID": "CC", "GENERO": "F",
             "FECHA DE NACIMIENTO": "1990-01-01", "CORREO ELECTRONICO": c["correo"], "CELULAR": c["celular"],
             "IED": c["colegio"], "DANE": d["dane"], "NIVEL DE FORMACIÓN": "Pregrado",
             "ROL QUE DESEMPEÑA": "Docente de aula", "CATEGORIA DEL DOCENTE": "Docente de Primaria",
@@ -72,7 +72,7 @@ def base_2024() -> pd.DataFrame:
     for idx, d in enumerate(DOCENTES):
         c = _comunes(d)
         filas.append({
-            "PARTICIPANTE": c["nombre"], "ID": d["id"], "TIPO ID": "CC", "GENERO": "F",
+            "PARTICIPANTE": c["nombre"], "NOMBRES": "Docente", "APELLIDOS": f"Prueba {d['n']}", "ID": d["id"], "TIPO ID": "CC", "GENERO": "F",
             "FECHA DE NACIMIENTO": "1990-01-01", "CORREO ELECTRONICO": c["correo"], "CELULAR": c["celular"],
             "IED": c["colegio"], "DANE": d["dane"], "CLUSTER": "Cluster Ficticio",
             "NIVEL DE FORMACIÓN": "Pregrado", "ROL QUE DESEMPEÑA": "Docente",
@@ -90,7 +90,8 @@ def base_2025() -> pd.DataFrame:
     for idx, d in enumerate(DOCENTES):
         c = _comunes(d)
         filas.append({
-            "PARTICIPANTE": c["nombre"], "ID": d["id"], "GENERO": "F",
+            "PARTICIPANTE": c["nombre"], "NOMBRES": "Docente", "PRIMER APELLIDO": "Prueba", "SEGUNDO APELLIDO": str(d["n"]),
+            "ID": d["id"], "TIPO ID": "CC", "GENERO": "F",
             "FECHA DE NACIMIENTO (DD/MM/AAAA)": "01/01/1990", "CORREO ELECTRONICO": c["correo"],
             "CELULAR": c["celular"], "IED": c["colegio"], "DANE": d["dane"],
             "MUNICIPIO DE RESIDENCIA": "Municipio Ficticio", "NIVEL DE FORMACIÓN": "Posgrado", "CARGO": "Coordinador",
@@ -118,7 +119,7 @@ def base_2026() -> pd.DataFrame:
             "NIVEL_FORMACION": "Pregrado", "CARGO_ROL": "Docentes Sin Tipo Definido", "TIPO_NOMBRAMIENTO": "Propiedad",
             "GRUPO_ID": f"G26-{d['n']}", "NIVEL_ASIGNADO": "Entry - Pre A1",
             "ENGLISH_SCORE_ENTRADA_2026": score_col, "NIVEL_MCER_ENTRADA_2026": mcer_col,
-            "PORCENTAJE_FINAL": 0.5,
+            "PORCENTAJE_FINAL": 0.5, "ESTADO_DE_PERMANENCIA": "Activo" if idx < 4 else "Retirado",
         })
     return pd.DataFrame(filas)
 

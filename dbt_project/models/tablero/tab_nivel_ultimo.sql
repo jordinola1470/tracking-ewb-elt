@@ -8,7 +8,7 @@
 with ultimo as (
     select
         docente_id,
-        (array_agg(nivel_estandar order by anio_lectivo desc, {{ es_retirado() }} asc)
+        (array_agg(nivel_estandar order by anio_lectivo desc, es_retirado asc)
             filter (where nivel_estandar is not null and nivel_estandar <> '-'))[1] as nivel
     from {{ ref('consolidado_historico') }}
     where docente_id is not null
