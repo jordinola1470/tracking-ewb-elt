@@ -77,8 +77,13 @@ base as (
         lower({{ texto_opcional(src, 'programa') }})                  as programa,
         -- Normalización: APROBADO SED de raw sin espacios sobrantes (vacío → NULL)
         {{ texto_opcional(src, 'aprobado_sed') }}                     as aprobado_sed,
-        -- Retirado según la base: grupo "Retirados …"
-        {{ es_retirado() }}                                           as retirado_segun_base
+        -- Retirado según la base: solo son activas las filas con ESTADO DE PERMANENCIA "Activo" o "Alerta";
+        -- cualquier "Retiro …" (BC, Voluntario, SED, Cambio 2.0) o el grupo "Retirados …" es retiro
+        (coalesce(lower(trim(cast(estado_de_permanencia as varchar))) not in ('activo', 'alerta'), false)
+            or {{ es_retirado() }})                                   as retirado_segun_base,
+        -- Retirado para el tablero: la misma regla
+        (coalesce(lower(trim(cast(estado_de_permanencia as varchar))) not in ('activo', 'alerta'), false)
+            or {{ es_retirado() }})                                   as es_retirado
 
     from source
     {{ resolver_ied("trim(cast(source.codigo_dane as varchar))", nombre_ied('source.colegio_nombre')) }}

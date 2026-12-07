@@ -104,9 +104,9 @@ left join lateral (
    (helpdesk); eximidos ("Eximido C1") → nivel del grupo; cursos escritos como texto → PRE_A1…B2; '0'/'NULL' → '-' #}
 {% macro nivel_base(t, anio) -%}
     case
-        when {{ es_retirado(t ~ '.grupo_id') }} and {{ nivel_helpdesk_retiro(t, anio) }} is not null
+        when {{ t }}.es_retirado and {{ nivel_helpdesk_retiro(t, anio) }} is not null
             and {{ sin_nivel(t ~ '.nivel_asignado') }} then {{ nivel_helpdesk_retiro(t, anio) }}
-        when ({{ es_retirado(t ~ '.grupo_id') }} or {{ t }}.retirado_segun_base) and {{ nivel_helpdesk_matricula(t, anio) }} is not null
+        when ({{ t }}.es_retirado or {{ t }}.retirado_segun_base) and {{ nivel_helpdesk_matricula(t, anio) }} is not null
             and {{ sin_nivel(t ~ '.nivel_asignado') }} then {{ nivel_helpdesk_matricula(t, anio) }}
         when substring(upper({{ t }}.grupo_id) from '^EXIMID[OA]S?\s+([ABC][12]\+?)\s*$') is not null
             and {{ sin_nivel(t ~ '.nivel_asignado') }}

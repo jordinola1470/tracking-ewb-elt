@@ -14,12 +14,16 @@
     coalesce({{ col }} ilike 'retirados%', false)
 {%- endmacro %}
 
-{# Prueba presentada: tiene puntaje o nivel MCER #}
+{# Prueba presentada: tiene puntaje o nivel MCER. No cuentan los textos que indican que no se presentó
+   o no es válida ("No ha realizado", "Invalidado por ES", "Abandonado"). #}
+{% macro mcer_cuenta(col) -%}
+    ({{ col }} is not null and lower(trim({{ col }})) not in ('no ha realizado', 'invalidado por es', 'abandonado'))
+{%- endmacro %}
 {% macro tiene_entrada() -%}
-    (score_entrada is not null or mcer_entrada is not null)
+    (score_entrada is not null or {{ mcer_cuenta('mcer_entrada') }})
 {%- endmacro %}
 {% macro tiene_salida() -%}
-    (score_salida is not null or mcer_salida is not null)
+    (score_salida is not null or {{ mcer_cuenta('mcer_salida') }})
 {%- endmacro %}
 
 {# Orden de la escala de nivel de formación (nivel_estandar) para los gráficos #}

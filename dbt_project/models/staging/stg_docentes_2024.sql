@@ -38,13 +38,15 @@ base as (
             when cast(english_score_entrada_2024 as varchar) ~ '^[0-9]+(\.[0-9]+)?$' then cast(english_score_entrada_2024 as numeric)
             else null 
         end as score_entrada,
-        trim(cast(nivel_mcer_entrada_2024 as varchar)) as mcer_entrada,
+        -- Normalización: "-" en el Excel = no presentó la prueba → vacío
+        nullif(trim(cast(nivel_mcer_entrada_2024 as varchar)), '-') as mcer_entrada,
     
         case 
             when cast(english_score_salida_2024 as varchar) ~ '^[0-9]+(\.[0-9]+)?$' then cast(english_score_salida_2024 as numeric)
             else null 
         end as score_salida,
-        trim(cast(nivel_mcer_salida_2024 as varchar)) as mcer_salida,
+        -- Normalización: "-" en el Excel = no presentó la prueba → vacío
+        nullif(trim(cast(nivel_mcer_salida_2024 as varchar)), '-') as mcer_salida,
     
         case 
             -- Viene como texto con '%' (ej. '100.00%'); se normaliza a decimal 0-1 como 2023 y 2025
@@ -63,7 +65,9 @@ base as (
         cast(null as varchar)                                          as programa,
         cast(null as varchar)                                          as aprobado_sed,
         -- Retirado según la base: en 2024 la columna "2024 EWB" = 'Deserción'
-        coalesce(lower({{ texto_opcional(src, '2024_ewb') }}) in ('deserción', 'desercion'), false) as retirado_segun_base
+        coalesce(lower({{ texto_opcional(src, '2024_ewb') }}) in ('deserción', 'desercion'), false) as retirado_segun_base,
+        -- Retirado para el tablero: grupo "Retirados …"
+        {{ es_retirado() }}                                            as es_retirado
 
     from source
     {{ resolver_ied("trim(cast(source.codigo_dane as varchar))", nombre_ied('source.colegio_nombre')) }}

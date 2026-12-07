@@ -37,13 +37,15 @@ base as (
             when cast(english_score_entrada_2025 as varchar) ~ '^[0-9]+(\.[0-9]+)?$' then cast(english_score_entrada_2025 as numeric)
             else null 
         end as score_entrada,
-        trim(cast(nivel_mcer_entrada_2025 as varchar)) as mcer_entrada,
+        -- Normalización: "-" en el Excel = no presentó la prueba → vacío
+        nullif(trim(cast(nivel_mcer_entrada_2025 as varchar)), '-') as mcer_entrada,
     
         case 
             when cast(english_score_salida_2025 as varchar) ~ '^[0-9]+(\.[0-9]+)?$' then cast(english_score_salida_2025 as numeric)
             else null 
         end as score_salida,
-        trim(cast(nivel_mcer_salida_2025 as varchar)) as mcer_salida,
+        -- Normalización: "-" en el Excel = no presentó la prueba → vacío
+        nullif(trim(cast(nivel_mcer_salida_2025 as varchar)), '-') as mcer_salida,
     
         case 
             when cast(porcentaje_final as varchar) ~ '^[0-9]+(\.[0-9]+)?$' then cast(porcentaje_final as numeric)
@@ -65,7 +67,9 @@ base as (
         -- Normalización: APROBADO SED de raw sin espacios sobrantes (vacío → NULL)
         {{ texto_opcional(src, 'aprobado_sed') }}                      as aprobado_sed,
         -- Retirado según la base: grupo "Retirados …"
-        {{ es_retirado() }}                                            as retirado_segun_base
+        {{ es_retirado() }}                                            as retirado_segun_base,
+        -- Retirado para el tablero: grupo "Retirados …"
+        {{ es_retirado() }}                                            as es_retirado
 
     from source
     {{ resolver_ied("trim(cast(source.codigo_dane as varchar))", nombre_ied('source.colegio_nombre')) }}

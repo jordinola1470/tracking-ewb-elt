@@ -15,7 +15,7 @@ por_corte as (
     select
         c.anio_corte,
         b.docente_id,
-        (array_agg(b.nivel_estandar order by b.anio_lectivo desc, {{ es_retirado('b.grupo_id') }} asc)
+        (array_agg(b.nivel_estandar order by b.anio_lectivo desc, b.es_retirado asc)
             filter (where b.nivel_estandar is not null and b.nivel_estandar <> '-'))[1] as nivel,
         (array_agg(b.cargo_estandar order by b.anio_lectivo desc)  -- cargo: CARGO_ROL (categorías SED)
             filter (where b.cargo_estandar is not null))[1]                              as cargo
