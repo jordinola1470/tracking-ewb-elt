@@ -301,6 +301,7 @@ html { scrollbar-gutter: stable; overflow-y: scroll; }
 .mk-panel .mk-kpi-tono-verde{background:linear-gradient(135deg,var(--marca-verde),var(--mezcla))}
 .mk-panel .mk-kpi-tono-mezcla{background:linear-gradient(135deg,var(--mezcla),var(--marca-principal))}
 .mk-panel .mk-kpi-tono-medio{background:linear-gradient(135deg,var(--principal-medio),var(--marca-principal))}
+.mk-panel .mk-kpi-tono-verde-oscuro{background:linear-gradient(135deg,var(--mezcla),var(--marca-verde))}
 
 /* Total grande sobre un gráfico (IED atendidas, docentes por cargo) */
 .mk-total-grande{display:flex;align-items:baseline;gap:8px;margin:2px 0 10px}

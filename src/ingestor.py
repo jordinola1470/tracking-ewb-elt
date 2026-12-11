@@ -238,7 +238,8 @@ class Ingestor:
                 with conn.begin():
                     if self.RUTA_REFERENCIA_IED.exists():
                         df = self.leer_referencia_ied()
-                        conn.execute(text(f"DROP TABLE IF EXISTS {tabla}"))
+                        # CASCADE: las vistas stg_docentes_* dependen de la tabla; `transformar` las recrea
+                        conn.execute(text(f"DROP TABLE IF EXISTS {tabla} CASCADE"))
                         df.to_sql(name=self.TABLA_REFERENCIA_IED, con=conn, schema="raw", if_exists="fail", index=False)
                         return f"🏫 Referencia IED: {len(df)} instituciones oficiales cargadas"
                     conn.execute(text(f"CREATE TABLE IF NOT EXISTS {tabla} (colegio_oficial text, codigo_dane text)"))
