@@ -9,7 +9,7 @@
 {% set anios = [2023, 2024, 2025, 2026] %}
 {% set identificacion = [
     ('codigo_dane', 'dane'), ('colegio_nombre', 'ied'), ('tipo_documento', 'tipo_documento'),
-    ('genero', 'sexo'), ('cargo_estandar', 'cargo'), ('edad', 'edad')
+    ('genero', 'sexo'), ('cargo_estandar', 'cargo'), ('edad', 'edad'), ('rango_edad', 'rango_edad')
 ] %}
 
 with c as (
@@ -90,6 +90,7 @@ select
     {{ o_guion('p.sexo') }}                                           as sexo,
     {{ o_guion('p.cargo') }}                                          as cargo,
     {{ o_guion('cast(p.edad as integer)') }}                          as edad,
+    {{ o_guion('p.rango_edad') }}                                     as rango_edad,
     p.total_anios_participando::int                                   as total_anios_participando,
 
     -- Resumen de pruebas

@@ -1,5 +1,5 @@
 "use client";
-// Componentes: ana_kpi_participaciones (docentes únicos), ana_kpi_ied_unicas,
+// Componentes: ana_kpi_participaciones, ana_kpi_ied_unicas,
 //              ana_kpi_constancia, ana_kpi_asistencia (fuente: tab_kpis_anio)
 import type { KpiAnio } from "@/lib/datos";
 import { entero, pct } from "../comunes/graficos";
@@ -39,8 +39,8 @@ export function Kpi({ nombre, icono, titulo, texto, pie, tono }: {
 export function AnaKpis({ kpi }: { kpi?: KpiAnio }) {
   return (
     <div className="mk-kpis">
-      {/* Participaciones del año = docentes sin repetir (un docente cuenta una vez aunque el Excel lo traiga dos veces) */}
-      <Kpi tono="principal" nombre="ana_kpi_participaciones" icono="docentes" titulo="Participaciones del año" texto={valor(kpi?.docentes_unicos, entero)} />
+      {/* Participaciones del año = docentes sin repetir (dbt: un docente cuenta una vez aunque el Excel lo traiga dos veces) */}
+      <Kpi tono="principal" nombre="ana_kpi_participaciones" icono="docentes" titulo="Participaciones del año" texto={valor(kpi?.participaciones, entero)} />
       <Kpi tono="verde" nombre="ana_kpi_ied_unicas" icono="ied" titulo="IED únicas del año" texto={valor(kpi?.ied_unicas, entero)} />
       <Kpi tono="medio" nombre="ana_kpi_constancia" icono="constancia" titulo="Con constancia en el año" texto={valor(kpi?.pct_constancia, pct)}
         pie={<span className="mk-chip">{valor(kpi?.con_constancia, entero)} constancias</span>} />

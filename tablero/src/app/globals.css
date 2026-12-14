@@ -129,6 +129,10 @@ html { scrollbar-gutter: stable; overflow-y: scroll; }
 .mk-progreso-l b{color:var(--color-fg)}
 .mk-dona-fila{display:flex;align-items:center;gap:var(--cds-gap-lg);flex-wrap:wrap}
 .mk-dona{position:relative;flex:none}
+/* Dona centrada en su tarjeta (ej. rango de edad junto a «Nivel actual»): ocupa el alto disponible y centra dona y lista */
+.mk-card:has(> .mk-dona-fila-centrada){display:flex;flex-direction:column}
+.mk-dona-fila-centrada{flex:1;justify-content:center;align-content:center}
+.mk-dona-fila-centrada .mk-lista{flex:1 1 220px;max-width:320px}
 .mk-lista{list-style:none;margin:0;padding:0;flex:1;min-width:200px;display:grid;gap:4px}
 .mk-lista li{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;padding:6px 0}
 .mk-lista i{width:12px;height:12px;border-radius:3px}

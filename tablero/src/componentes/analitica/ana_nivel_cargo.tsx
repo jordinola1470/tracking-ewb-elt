@@ -1,5 +1,6 @@
 "use client";
 // ana_graf_nivel_cargo_tabla: etiquetas por nivel (filtro) + mapa de calor por cargo. Fuente: tab_nivel_cargo.
+// Todos los totales, % y órdenes vienen calculados de dbt; aquí solo se acomodan las filas y se dibujan.
 import { useState } from "react";
 import { Kpi, type Tono } from "./ana_kpis";
 import { Tarjeta } from "./ana_tarjeta";
@@ -12,48 +13,59 @@ export const NIVELES_CARGO: { nivel: string; color: string; claro?: boolean }[] 
   { nivel: "A2+", color: "#56A562", claro: true }, { nivel: "B1", color: "#40984C", claro: true }, { nivel: "B1+", color: "#2C7A44", claro: true },
   { nivel: "B2", color: "#1B5745", claro: true }, { nivel: "C1", color: "#0C343D", claro: true },
 ];
-/** B1 o más: orden_nivel 5 (B1) a 8 (C1) */
-const ES_B1_O_MAS = (orden: number) => orden >= 5 && orden <= 8;
-type FilaCargo = { cargo: string; total: number; b1: number; niveles: Record<string, number> };
-
-/** Reagrupa por cargo las filas ya calculadas por dbt para el último año de corte (todo el programa) */
-function agruparPorCargo(filas: NivelCargo[]) {
-  const corte = Math.max(...filas.map((d) => d.anio_corte));
-  const porCargo = new Map<string, FilaCargo>();
-  filas.filter((d) => d.anio_corte === corte).forEach((d) => {
-    const f = porCargo.get(d.cargo) ?? { cargo: d.cargo, total: 0, b1: 0, niveles: {} };
-    f.total += d.docentes; f.niveles[d.nivel] = (f.niveles[d.nivel] ?? 0) + d.docentes;
-    if (ES_B1_O_MAS(d.orden_nivel)) f.b1 += d.docentes;
-    porCargo.set(d.cargo, f);
-  });
-  return { cargos: [...porCargo.values()].sort((a, b) => b.total - a.total) };
-}
-const nombreNivel = (n: string) => n.replace("_", " ");
 const NIVELES_TODOS = NIVELES_CARGO.map((n) => n.nivel);
+const nombreNivel = (n: string) => n.replace("_", " ");
 
-/** Etiquetas por nivel (mismo formato que las de «Por año»): PRE A1, A1, A2, A2+ y B1 o más */
-const ETIQUETAS_NIVEL: { titulo: string; niveles: string[]; tono: Tono }[] = [
-  { titulo: "PRE A1", niveles: ["PRE_A1"], tono: "medio" },
-  { titulo: "A1", niveles: ["A1"], tono: "principal" },
-  { titulo: "A2", niveles: ["A2"], tono: "mezcla" },
-  { titulo: "A2+", niveles: ["A2+"], tono: "verde-oscuro" },
-  { titulo: "B1 o más", niveles: ["B1", "B1+", "B2", "C1"], tono: "verde" },
+/** Etiquetas (grupo_nivel de dbt) en su orden, con el tono de cada una */
+const ETIQUETAS_NIVEL: { titulo: string; tono: Tono }[] = [
+  { titulo: "PRE A1", tono: "medio" },
+  { titulo: "A1", tono: "principal" },
+  { titulo: "A2", tono: "mezcla" },
+  { titulo: "A2+", tono: "verde-oscuro" },
+  { titulo: "B1 o más", tono: "verde" },
 ];
 
+type Celda = { n: number; p: number };
+type FilaCargo = {
+  cargo: string; orden: number; total: number; b1: Celda;
+  niveles: Record<string, Celda>; grupos: Record<string, Celda & { orden: number }>;
+};
+
+/** Acomoda por cargo las filas de dbt (sin calcular nada): celdas por nivel y valores por grupo */
+function acomodar(filas: NivelCargo[]) {
+  const porCargo = new Map<string, FilaCargo>();
+  const grupos: Record<string, Celda & { niveles: string[] }> = {};
+  filas.forEach((d) => {
+    const f = porCargo.get(d.cargo) ?? {
+      cargo: d.cargo, orden: d.orden_cargo, total: d.docentes_cargo,
+      b1: { n: d.b1_o_mas_cargo, p: d.pct_b1_o_mas_cargo }, niveles: {}, grupos: {},
+    };
+    f.niveles[d.nivel] = { n: d.docentes, p: d.pct_cargo };
+    if (d.grupo_nivel) {
+      f.grupos[d.grupo_nivel] = { n: d.docentes_grupo_cargo, p: d.pct_grupo_cargo, orden: d.orden_cargo_grupo };
+      const g = grupos[d.grupo_nivel] ?? { n: d.docentes_grupo, p: d.pct_grupo, niveles: [] };
+      if (!g.niveles.includes(d.nivel)) g.niveles.push(d.nivel);
+      grupos[d.grupo_nivel] = g;
+    }
+    porCargo.set(d.cargo, f);
+  });
+  return { cargos: [...porCargo.values()].sort((a, b) => a.orden - b.orden), grupos };
+}
+
 /** ana_kpis_nivel · etiquetas por nivel que funcionan como filtro del mapa de calor (fuente: tab_nivel_cargo) */
-function AnaKpisNivel({ cargos, elegido, elegir }: { cargos: FilaCargo[]; elegido: string | null; elegir: (t: string | null) => void }) {
-  const suma = (niveles: string[]) => cargos.reduce((s, c) => s + niveles.reduce((t, n) => t + (c.niveles[n] ?? 0), 0), 0);
-  // % sobre TODOS los docentes (incluidos los que no tienen nivel registrado, aunque no tengan etiqueta propia)
-  const todos = cargos.reduce((s, c) => s + c.total, 0);
+function AnaKpisNivel({ grupos, elegido, elegir }: {
+  grupos: Record<string, Celda>; elegido: string | null; elegir: (t: string | null) => void;
+}) {
   return (
     <div className="mk-kpis mk-kpis-nivel" data-componente="ana_kpis_nivel">
       {ETIQUETAS_NIVEL.map((e) => {
-        const n = suma(e.niveles), activo = elegido === e.titulo;
+        const g = grupos[e.titulo], activo = elegido === e.titulo;
         return (
           <button key={e.titulo} type="button" className={`mk-kpi-boton${activo ? " activo" : ""}${elegido && !activo ? " apagado" : ""}`}
             aria-pressed={activo} title={activo ? "Ver todos los niveles" : `Ver solo ${e.titulo}`} onClick={() => elegir(activo ? null : e.titulo)}>
-            <Kpi tono={e.tono} nombre={`ana_kpi_nivel_${e.titulo}`} icono="nivel" titulo={e.titulo} texto={entero(n)}
-              pie={<span className="mk-chip">{todos ? pct(n / todos) : "—"} del total</span>} />
+            {/* % sobre TODOS los docentes (también los que no tienen nivel registrado), calculado en dbt */}
+            <Kpi tono={e.tono} nombre={`ana_kpi_nivel_${e.titulo}`} icono="nivel" titulo={e.titulo} texto={entero(g?.n ?? 0)}
+              pie={<span className="mk-chip">{g ? pct(g.p) : "—"} del total</span>} />
           </button>
         );
       })}
@@ -61,10 +73,10 @@ function AnaKpisNivel({ cargos, elegido, elegir }: { cargos: FilaCargo[]; elegid
   );
 }
 
-/** Celda del mapa de calor: verde más intenso cuanto mayor es el % de la fila */
+/** Celda del mapa de calor: verde más intenso cuanto mayor es el % de la fila (el % viene de dbt) */
 const fondoCalor = (p: number) => `rgba(64, 152, 76, ${Math.min(0.9, 0.08 + p * 1.6).toFixed(2)})`;
-function CeldaCalor({ n, t }: { n: number; t: number }) {
-  const p = t ? n / t : 0;
+function CeldaCalor({ celda }: { celda?: Celda }) {
+  const n = celda?.n ?? 0, p = celda?.p ?? 0;
   return (
     <td style={{ textAlign: "center", background: n ? fondoCalor(p) : undefined, color: p > 0.35 ? "#fff" : "var(--color-fg)", padding: "8px 6px" }}>
       {n ? <><b>{entero(n)}</b><br /><small>{pct(p)}</small></> : "—"}
@@ -74,37 +86,39 @@ function CeldaCalor({ n, t }: { n: number; t: number }) {
 
 /** ana_graf_nivel_cargo_tabla · etiquetas por nivel + mapa de calor por cargo; al elegir una etiqueta, la tabla muestra solo ese nivel */
 export function AnaGrafNivelCargoTabla({ filas }: { filas: NivelCargo[] }) {
-  const { cargos } = agruparPorCargo(filas);
+  const { cargos, grupos } = acomodar(filas);
   const [elegido, setElegido] = useState<string | null>(null);
-  const etiqueta = ETIQUETAS_NIVEL.find((e) => e.titulo === elegido);
-  const enNivel = (c: FilaCargo) => (etiqueta ? etiqueta.niveles.reduce((t, n) => t + (c.niveles[n] ?? 0), 0) : 0);
-  const columnas = (etiqueta ? etiqueta.niveles : NIVELES_TODOS).filter((n) => cargos.some((c) => c.niveles[n]));
-  // Con un nivel elegido, los cargos se ordenan por su % en ese nivel (de mayor a menor)
-  const filasTabla = etiqueta ? [...cargos].sort((a, b) => enNivel(b) / b.total - enNivel(a) / a.total) : cargos;
-  const resumen = etiqueta && etiqueta.niveles.length > 1;
+  const grupo = elegido ? grupos[elegido] : undefined;
+  const columnas = (grupo ? grupo.niveles : NIVELES_TODOS).filter((n) => NIVELES_TODOS.includes(n) && cargos.some((c) => c.niveles[n]))
+    .sort((a, b) => NIVELES_TODOS.indexOf(a) - NIVELES_TODOS.indexOf(b));
+  // Con un nivel elegido, los cargos van en el orden de dbt por su % en ese nivel (los que no lo tienen, al final)
+  const filasTabla = elegido
+    ? [...cargos].sort((a, b) => (a.grupos[elegido]?.orden ?? Infinity) - (b.grupos[elegido]?.orden ?? Infinity) || a.orden - b.orden)
+    : cargos;
+  const resumen = elegido && grupo && grupo.niveles.length > 1;
   return (
     <Tarjeta nombre="ana_graf_nivel_cargo_tabla" ancho titulo="Nivel por cargo"
-      nota={etiqueta
-        ? <>Mostrando <b>{etiqueta.titulo}</b>: cargos ordenados por su % en ese nivel. Vuelve a hacer clic en la etiqueta para ver todos.</>
+      nota={elegido
+        ? <>Mostrando <b>{elegido}</b>: cargos ordenados por su % en ese nivel. Vuelve a hacer clic en la etiqueta para ver todos.</>
         : "Haz clic en una etiqueta para ver solo ese nivel. En la tabla, cantidad y % de cada cargo por nivel; el verde más intenso marca dónde se concentran los docentes."}>
-      <AnaKpisNivel cargos={cargos} elegido={elegido} elegir={setElegido} />
+      <AnaKpisNivel grupos={grupos} elegido={elegido} elegir={setElegido} />
       <div style={{ overflowX: "auto" }}>
-        <table className="mk-table" style={{ minWidth: etiqueta ? 0 : 820 }}>
+        <table className="mk-table" style={{ minWidth: elegido ? 0 : 820 }}>
           <thead><tr>
             <th style={{ textAlign: "left" }}>Cargo</th>
             {columnas.map((n) => <th key={n} style={{ textAlign: "center" }}>{nombreNivel(n)}</th>)}
-            {resumen && <th style={{ textAlign: "center", color: "var(--marca-verde)" }}>{etiqueta.titulo}</th>}
+            {resumen && <th style={{ textAlign: "center", color: "var(--marca-verde)" }}>{elegido}</th>}
             <th style={{ textAlign: "center" }}>Total</th>
-            {!etiqueta && <th style={{ textAlign: "center", color: "var(--marca-verde)" }}>B1 o más</th>}
+            {!elegido && <th style={{ textAlign: "center", color: "var(--marca-verde)" }}>B1 o más</th>}
           </tr></thead>
           <tbody>
             {filasTabla.map((c) => (
               <tr key={c.cargo}>
                 <td style={{ fontWeight: 600, whiteSpace: "nowrap" }}>{c.cargo}</td>
-                {columnas.map((n) => <CeldaCalor key={n} n={c.niveles[n] ?? 0} t={c.total} />)}
-                {resumen && <CeldaCalor n={enNivel(c)} t={c.total} />}
+                {columnas.map((n) => <CeldaCalor key={n} celda={c.niveles[n]} />)}
+                {resumen && <CeldaCalor celda={c.grupos[elegido]} />}
                 <td style={{ textAlign: "center", fontWeight: 700 }}>{entero(c.total)}</td>
-                {!etiqueta && <td style={{ textAlign: "center", fontWeight: 800, color: "var(--marca-verde)" }}>{entero(c.b1)}<br /><small>{pct(c.b1 / c.total)}</small></td>}
+                {!elegido && <td style={{ textAlign: "center", fontWeight: 800, color: "var(--marca-verde)" }}>{entero(c.b1.n)}<br /><small>{pct(c.b1.p)}</small></td>}
               </tr>
             ))}
           </tbody>

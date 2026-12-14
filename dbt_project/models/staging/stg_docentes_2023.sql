@@ -76,5 +76,12 @@ base as (
 select
     b.*,
     {{ nivel_estandar('b', 2023) }} as nivel_estandar,
-    {{ cargo_estandar('b.cargo_rol') }} as cargo_estandar
+    {{ cargo_estandar('b.cargo_rol') }} as cargo_estandar,
+    -- Rango de edad: ≤30, 31-45, 46-55 y 56+; sin edad → vacío
+    case
+        when b.edad <= 30 then '≤30'
+        when b.edad <= 45 then '31-45'
+        when b.edad <= 55 then '46-55'
+        when b.edad > 55  then '56+'
+    end as rango_edad
 from base b
