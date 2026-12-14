@@ -40,10 +40,10 @@ export function AnaPestana({ datos, anios, vista, cambiarVista, anio, cambiarAni
         <section className="mk-panel" data-seccion="historico">
           <div className="mk-grid mk-grid-2">
             <AnaGrafConstanciaAnio kpis={datos.kpis} />
-            <AnaGrafPermanencia permanencia={datos.permanencia} />
+            <AnaGrafPermanencia permanencia={datos.permanencia} totales={datos.totales} />
             <AnaGrafIedAtendidas totales={datos.totales} kpis={datos.kpis} />
-            <AnaGrafCargoDocentes cargos={datos.cargoDocentes} />
-            <AnaGrafNivelUltimo niveles={datos.nivelUltimo} />
+            <AnaGrafCargoDocentes cargos={datos.cargoDocentes} totales={datos.totales} />
+            <AnaGrafNivelUltimo niveles={datos.nivelUltimo} totales={datos.totales} />
             <AnaGrafNivelCargoTabla filas={datos.nivelCargo} />
           </div>
         </section>

@@ -43,15 +43,14 @@ export function AnaGrafConstanciaAnio({ kpis }: { kpis: KpiAnio[] }) {
   );
 }
 
-/** ana_graf_permanencia · fuente: tab_permanencia (todos los años) */
-export function AnaGrafPermanencia({ permanencia }: { permanencia: Permanencia[] }) {
-  const total = permanencia.reduce((s, d) => s + d.docentes, 0);
-  const continuos = permanencia.filter((d) => d.es_continuo).reduce((s, d) => s + d.docentes, 0);
+/** ana_graf_permanencia · fuente: tab_permanencia (grupos y %) y tab_totales (docentes y continuos) */
+export function AnaGrafPermanencia({ permanencia, totales }: { permanencia: Permanencia[]; totales: Totales | null }) {
+  const total = totales?.docentes_total ?? 0, continuos = totales?.docentes_continuos ?? 0;
   return (
     <Tarjeta nombre="ana_graf_permanencia" titulo="Permanencia de los docentes"
       nota="Cuántos años ha participado cada docente. «Continua»: dos años o más sin interrupción.">
       <div className="mk-progreso" role="img" aria-label={`${continuos} de ${total} docentes en forma continua`}>
-        <div className="mk-progreso-relleno" style={{ width: total ? `${(continuos / total) * 100}%` : 0 }} />
+        <div className="mk-progreso-relleno" style={{ width: `${(totales?.pct_continuos ?? 0) * 100}%` }} />
       </div>
       <div className="mk-progreso-l">
         <span><b>{entero(continuos)}</b> en forma continua</span>
@@ -67,7 +66,7 @@ export function AnaGrafPermanencia({ permanencia }: { permanencia: Permanencia[]
               <i style={{ background: COLORES_SERIE[i % COLORES_SERIE.length] }} />
               <span className="mk-lista-nombre">{d.permanencia}</span>
               <span className="mk-lista-num">{entero(d.docentes)}</span>
-              <b className="mk-lista-num">{total ? pct(d.docentes / total) : "—"}</b>
+              <b className="mk-lista-num">{pct(d.pct_docentes)}</b>
             </li>
           ))}
         </ul>
@@ -99,10 +98,9 @@ export function AnaGrafConstanciaCargo({ cargos }: { cargos: CargoAnio[] }) {
 /** ana_graf_nivel_formacion · fuente: tab_pruebas_nivel_anio (del año) */
 export function AnaGrafNivelFormacion({ niveles }: { niveles: NivelAnio[] }) {
   // Mismo diseño que «Nivel actual»: PRE A1 arriba, color incremental, % junto a la barra y total a la derecha.
-  // Solo se dibujan los niveles válidos (PRE A1 a C1); el % es sobre TODAS las participaciones del año
-  const total = niveles.reduce((s, d) => s + d.matriculados, 0);
+  // Solo se dibujan los niveles válidos (PRE A1 a C1); el % (dbt) es sobre TODAS las participaciones del año
   const filas = niveles.filter((d) => d.orden_nivel <= 8)
-    .map((d) => ({ nivel: d.nivel_formacion, n: d.matriculados, pct: total ? d.matriculados / total : 0 }));
+    .map((d) => ({ nivel: d.nivel_formacion, n: d.matriculados, pct: d.pct_matriculados }));
   return (
     <Tarjeta nombre="ana_graf_nivel_formacion" ancho titulo="Nivel de formación de los docentes"
       nota="Participaciones del año por nivel del grupo asignado, de arriba (más bajo) hacia abajo (más alto). Junto a cada barra, el % del año; a la derecha, el total.">
@@ -125,9 +123,9 @@ export function AnaGrafIedAtendidas({ totales, kpis }: { totales: Totales | null
   );
 }
 
-/** ana_graf_cargo_docentes · fuente: tab_cargo_docentes (último cargo registrado de cada docente) */
-export function AnaGrafCargoDocentes({ cargos }: { cargos: CargoDocentes[] }) {
-  const total = cargos.reduce((s, d) => s + d.docentes, 0);
+/** ana_graf_cargo_docentes · fuente: tab_cargo_docentes (último cargo de cada docente) y tab_totales (total) */
+export function AnaGrafCargoDocentes({ cargos, totales }: { cargos: CargoDocentes[]; totales: Totales | null }) {
+  const total = totales?.docentes_total ?? 0;
   return (
     <Tarjeta nombre="ana_graf_cargo_docentes" titulo="Docentes por cargo" nota="Todos los años. Cada docente cuenta una vez, con su último cargo registrado.">
       <div className="mk-total-grande"><b>{entero(total)}</b><span>docentes</span></div>
@@ -142,9 +140,9 @@ const ESTILO_NIVEL_ULTIMO = (d: NivelUltimo) => ({ color: NIVELES_CARGO.find((n)
 const PCT_NIVEL_ULTIMO = (d: NivelUltimo) => pct(d.pct_docentes);
 const CANTIDAD_NIVEL_ULTIMO = (d: NivelUltimo) => entero(d.docentes);
 
-/** ana_graf_nivel_ultimo · fuente: tab_nivel_ultimo (último nivel cursado de cada docente, corte actual) */
-export function AnaGrafNivelUltimo({ niveles }: { niveles: NivelUltimo[] }) {
-  const total = niveles.reduce((s, d) => s + d.docentes, 0);
+/** ana_graf_nivel_ultimo · fuente: tab_nivel_ultimo (último nivel cursado de cada docente) y tab_totales (total) */
+export function AnaGrafNivelUltimo({ niveles, totales }: { niveles: NivelUltimo[]; totales: Totales | null }) {
+  const total = totales?.docentes_total ?? 0;
   // PRE A1 arriba y C1 abajo (dbt los entrega de menor a mayor). Se dibujan solo los niveles válidos, pero el total
   // y los % incluyen a todos los docentes (también los que no tienen nivel registrado)
   const filas = niveles.filter((d) => d.orden_nivel <= 8);
