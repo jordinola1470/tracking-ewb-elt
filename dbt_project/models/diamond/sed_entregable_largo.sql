@@ -19,6 +19,7 @@ select
     {{ o_guion('genero') }}                                         as sexo,
     {{ o_guion('cargo_estandar') }}                                 as cargo,
     {{ o_guion('cast(edad as integer)') }}                          as edad,
+    {{ o_guion('rango_edad') }}                                     as rango_edad,
 
     -- Participación del año
     anio_lectivo                                                    as anio,

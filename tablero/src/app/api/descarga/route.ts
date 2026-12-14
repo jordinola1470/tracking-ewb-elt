@@ -13,7 +13,7 @@ const MAX_IDS = 5000;
 
 const COLUMNAS_PERFIL: Columna[] = [
   { titulo: "N° Documento", clave: "docente_id" }, { titulo: "Nombre", clave: "docente_nombre" },
-  { titulo: "Género", clave: "genero" }, { titulo: "Cargo", clave: "cargo" }, { titulo: "IED", clave: "colegio" },
+  { titulo: "Género", clave: "genero" }, { titulo: "Rango de edad", clave: "rango_edad" }, { titulo: "Cargo", clave: "cargo" }, { titulo: "IED", clave: "colegio" },
   { titulo: "Último nivel de formación", clave: "ultimo_nivel_formacion" },
   { titulo: "MCER Entrada", clave: "mcer_entrada" }, { titulo: "MCER Salida", clave: "mcer_salida" },
   { titulo: "Constancia", clave: "constancia" }, { titulo: "Años cursados", clave: "anios" },
@@ -34,7 +34,7 @@ export async function POST(req: Request) {
   const correo = sesion.user?.email ?? "";
   if (!puedeDescargar(correo)) return Response.json({ error: "Tu cuenta no tiene permiso para descargar." }, { status: 403 });
 
-  let cuerpo: { tipo?: unknown; ids?: unknown; id?: unknown };
+  let cuerpo: { tipo?: unknown; ids?: unknown; id?: unknown; formato?: unknown };
   try { cuerpo = await req.json(); } catch { return Response.json({ error: "Solicitud no válida." }, { status: 400 }); }
 
   const sql = db();
@@ -49,7 +49,7 @@ export async function POST(req: Request) {
     }
     // Consultas una por una (el pooler de Supabase no admite varias a la vez por la misma conexión)
     const perfiles = await sql`
-      select docente_id, docente_nombre, genero, cargo, colegio, ultimo_nivel_formacion, mcer_entrada, mcer_salida,
+      select docente_id, docente_nombre, genero, rango_edad, cargo, colegio, ultimo_nivel_formacion, mcer_entrada, mcer_salida,
              constancia, anios, niveles_por_anio, permanencia, asistencia::float8
       from public.tab_perfiles where docente_id in ${sql(ids as string[])} order by docente_nombre nulls last`;
     const historial = await sql`
@@ -62,16 +62,16 @@ export async function POST(req: Request) {
       { nombre: "Historial por año", columnas: COLUMNAS_HISTORIAL, filas: [...historial] },
     ];
     archivo = cuerpo.tipo === "ficha" ? `EwB_ficha_docente_${hoy}.xlsx` : `EwB_perfiles_${hoy}.xlsx`;
-  } else if (cuerpo.tipo === "sed") {
+  } else if (cuerpo.tipo === "sed" && (cuerpo.formato === "ancho" || cuerpo.formato === "largo")) {
+    // Un formato por descarga; solo estas dos tablas fijas (nunca un nombre que llegue del navegador).
     // Las columnas del entregable van con sus nombres de la base, tal cual
-    const ancho = await sql`select * from public.sed_entregable_ancho`;
-    const largo = await sql`select * from public.sed_entregable_largo`;
-    const columnas = (r: typeof ancho): Columna[] => r.columns.map((c) => ({ titulo: c.name, clave: c.name }));
-    hojas = [
-      { nombre: "Formato ancho", columnas: columnas(ancho), filas: [...ancho] },
-      { nombre: "Formato largo", columnas: columnas(largo), filas: [...largo] },
-    ];
-    archivo = `EwB_entregable_SED_${hoy}.xlsx`;
+    const formato = cuerpo.formato;
+    const filas = formato === "ancho"
+      ? await sql`select * from public.sed_entregable_ancho`
+      : await sql`select * from public.sed_entregable_largo`;
+    const columnas: Columna[] = filas.columns.map((c) => ({ titulo: c.name, clave: c.name }));
+    hojas = [{ nombre: formato === "ancho" ? "Formato ancho" : "Formato largo", columnas, filas: [...filas] }];
+    archivo = `EwB_entregable_SED_${formato}_${hoy}.xlsx`;
   } else {
     return Response.json({ error: "Solicitud no válida." }, { status: 400 });
   }

@@ -11,6 +11,7 @@ const INFO: Record<string, string> = {
   ana_graf_nivel_formacion: "Participaciones del año según el nivel del grupo al que se asignó a cada docente.",
   ana_graf_ied_atendidas: "Instituciones distintas (por código DANE) con al menos un docente: total de todos los años y por año.",
   ana_graf_cargo_docentes: "Docentes de todos los años; cada uno cuenta una vez, con el último cargo registrado.",
+  ana_graf_rango_edad: "Docentes de todos los años según su edad actual (la del año más reciente con edad registrada). El % es sobre los docentes con edad registrada.",
   ana_graf_nivel_cargo_tabla: "Docentes de 2023 a 2026; cada uno cuenta una vez, con su último cargo (CARGO_ROL) y su último nivel cursado (nivel cursado, no certificado). B1 o más = B1, B1+, B2 y C1. Haz clic en una etiqueta para ver solo ese nivel.",
   ana_graf_nivel_ultimo: "Docentes según el último nivel que cursaron, del más bajo (PRE A1) al más alto (C1); los retirados cuentan con el nivel del curso del que se retiraron.",
 };
@@ -21,7 +22,7 @@ const TEMA: Record<string, Tema> = {
   ana_graf_constancia_anio: "constancia", ana_graf_constancia_nivel: "constancia", ana_graf_constancia_cargo: "constancia",
   ana_graf_pruebas_presentadas: "niveles", ana_graf_nivel_formacion: "niveles", ana_graf_nivel_ultimo: "niveles",
   ana_graf_nivel_cargo_tabla: "niveles",
-  ana_graf_permanencia: "docentes", ana_graf_cargo_docentes: "docentes",
+  ana_graf_permanencia: "docentes", ana_graf_cargo_docentes: "docentes", ana_graf_rango_edad: "docentes",
   ana_graf_ied_atendidas: "ied",
 };
 /** Ícono propio de cada gráfico (en el círculo del color de su tema); ninguno repite el de Perfiles (personas) */
@@ -44,6 +45,8 @@ const ICONO: Record<string, React.ReactNode> = {
   ana_graf_permanencia: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
   // Docentes por cargo: maletín
   ana_graf_cargo_docentes: <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18" /></>,
+  // Rango de edad: reloj de arena
+  ana_graf_rango_edad: <path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9" />,
   // IED atendidas: edificio
   ana_graf_ied_atendidas: <><path d="M3 21h18M5 21V10l7-5 7 5v11" /><path d="M10 21v-5h4v5" /></>,
 };

@@ -208,11 +208,15 @@ export function BarrasApiladas<T>(props: {
 }
 
 /** Dona con el total al centro. La leyenda se dibuja aparte (en HTML) con COLORES_SERIE. */
-export function Dona<T>(props: { filas: T[]; categoria: (d: T) => string; valor: (d: T) => number; centro: string; subcentro: string; etiqueta: string }) {
-  const { filas, categoria, valor, centro, subcentro, etiqueta } = props;
+export function Dona<T>(props: {
+  filas: T[]; categoria: (d: T) => string; valor: (d: T) => number; centro: string; subcentro: string; etiqueta: string;
+  /** Diámetro en px (por defecto 190) */
+  tamano?: number;
+}) {
+  const { filas, categoria, valor, centro, subcentro, etiqueta, tamano = 190 } = props;
   const ref = useDibujo((el) => {
     if (!filas.length) return sinDatos(el);
-    const tot = d3.sum(filas, valor) || 1, S = 190, R = S / 2;
+    const tot = d3.sum(filas, valor) || 1, S = tamano, R = S / 2;
     const svg = d3.select(el).append("svg").attr("width", S).attr("height", S).attr("viewBox", `${-R} ${-R} ${S} ${S}`).attr("role", "img").attr("aria-label", etiqueta);
     const tip = crearTooltip(el);
     const arcos = d3.pie<T>().sort(null).padAngle(0.025).value(valor)(filas);
@@ -230,7 +234,7 @@ export function Dona<T>(props: { filas: T[]; categoria: (d: T) => string; valor:
     });
     svg.append("text").attr("text-anchor", "middle").attr("dy", "-.05em").attr("font-size", 30).attr("font-weight", 800).style("fill", "var(--marca-principal)").text(centro);
     svg.append("text").attr("text-anchor", "middle").attr("dy", "1.6em").attr("font-size", 12).style("fill", "var(--color-fg-muted)").text(subcentro);
-  }, [filas, centro, subcentro]);
+  }, [filas, centro, subcentro, tamano]);
   return <div className="mk-dona" ref={ref} />;
 }
 

@@ -19,7 +19,7 @@ export type CargoAnio = {
 };
 export type Permanencia = { permanencia: string; anios_participados: number; es_continuo: boolean; docentes: number; pct_docentes: number };
 export type Perfil = {
-  docente_id: string; docente_nombre: string | null; genero: string | null; cargo: string | null; colegio: string | null;
+  docente_id: string; docente_nombre: string | null; genero: string | null; rango_edad: string | null; cargo: string | null; colegio: string | null;
   ultimo_nivel_formacion: string | null; mcer_entrada: string | null; mcer_salida: string | null; constancia: string;
   anios: string; niveles_por_anio: string; permanencia: string;
   es_continuo: boolean; asistencia: number | null;
@@ -31,6 +31,7 @@ export type Historial = {
 };
 export type Totales = { ied_total: number; docentes_total: number; participaciones_total: number; docentes_continuos: number; pct_continuos: number };
 export type CargoDocentes = { cargo: string; docentes: number };
+export type RangoEdad = { rango_edad: string; orden: number; docentes: number; pct_docentes: number; docentes_con_edad: number };
 export type FsAnio = {
   anio_lectivo: number; docentes: number; colegios: number; grupos: number; nuevos: number; recurrentes: number;
   mujeres: number; hombres: number; genero_sin_dato: number; pct_mujeres: number | null;
@@ -57,7 +58,7 @@ export type NivelCargo = {
 };
 export type DatosTablero = {
   kpis: KpiAnio[]; niveles: NivelAnio[]; cargos: CargoAnio[]; permanencia: Permanencia[];
-  perfiles: Perfil[]; historial: Historial[]; totales: Totales | null; cargoDocentes: CargoDocentes[]; nivelUltimo: NivelUltimo[]; nivelCargo: NivelCargo[];
+  perfiles: Perfil[]; historial: Historial[]; totales: Totales | null; cargoDocentes: CargoDocentes[]; rangoEdad: RangoEdad[]; nivelUltimo: NivelUltimo[]; nivelCargo: NivelCargo[];
   factSheet: FactSheet; actualizacion: Actualizacion | null;
 };
 
@@ -111,6 +112,9 @@ async function leerTablas(): Promise<DatosTablero> {
       from public.tab_totales`;
   const cargoDocentes = await sql<CargoDocentes[]>`
       select cargo, docentes::int from public.tab_cargo_docentes order by docentes desc, cargo`;
+  const rangoEdad = await sql<RangoEdad[]>`
+      select rango_edad, orden::int, docentes::int, pct_docentes::float8, docentes_con_edad::int
+      from public.tab_rango_edad order by orden`;
   const nivelUltimo = await sql<NivelUltimo[]>`
       select nivel, orden_nivel::int, docentes::int, pct_docentes::float8 from public.tab_nivel_ultimo order by orden_nivel, nivel`;
   const nivelCargo = await sql<NivelCargo[]>`
@@ -144,7 +148,7 @@ async function leerTablas(): Promise<DatosTablero> {
              primer_anio::int, ultimo_anio::int
       from public.tab_fs_resumen`;
   const perfiles = await sql<Perfil[]>`
-      select docente_id, docente_nombre, genero, cargo, colegio, ultimo_nivel_formacion, mcer_entrada, mcer_salida, constancia, anios,
+      select docente_id, docente_nombre, genero, rango_edad, cargo, colegio, ultimo_nivel_formacion, mcer_entrada, mcer_salida, constancia, anios,
              niveles_por_anio, permanencia, es_continuo, asistencia::float8
       from public.tab_perfiles order by docente_nombre nulls last`;
   const historial = await sql<Historial[]>`
@@ -155,7 +159,7 @@ async function leerTablas(): Promise<DatosTablero> {
   const datos: DatosTablero = {
     kpis: [...kpis], niveles: [...niveles], cargos: [...cargos],
     permanencia: [...permanencia], perfiles: [...perfiles], historial: [...historial],
-    totales: totales[0] ?? null, cargoDocentes: [...cargoDocentes], nivelUltimo: [...nivelUltimo], nivelCargo: [...nivelCargo],
+    totales: totales[0] ?? null, cargoDocentes: [...cargoDocentes], rangoEdad: [...rangoEdad], nivelUltimo: [...nivelUltimo], nivelCargo: [...nivelCargo],
     factSheet: { anios: [...fsAnios], dist: [...fsDist], resumen: fsResumen[0] ?? null },
     actualizacion: actualizacion[0] ?? null,
   };

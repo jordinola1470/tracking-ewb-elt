@@ -6,7 +6,7 @@ import type { VistaAnalitica } from "../usar_estado_url";
 import { AnaFiltroAnio, AnaTextoResumen } from "./ana_encabezado";
 import { AnaKpis } from "./ana_kpis";
 import {
-  AnaGrafConstanciaAnio, AnaGrafConstanciaCargo, AnaGrafConstanciaNivel, AnaGrafCargoDocentes,
+  AnaGrafConstanciaAnio, AnaGrafConstanciaCargo, AnaGrafConstanciaNivel, AnaGrafCargoDocentes, AnaGrafRangoEdad,
   AnaGrafIedAtendidas, AnaGrafNivelFormacion, AnaGrafNivelUltimo, AnaGrafPermanencia, AnaGrafPruebasPresentadas,
 } from "./ana_graficos";
 import { AnaGrafNivelCargoTabla } from "./ana_nivel_cargo";
@@ -43,6 +43,7 @@ export function AnaPestana({ datos, anios, vista, cambiarVista, anio, cambiarAni
             <AnaGrafPermanencia permanencia={datos.permanencia} totales={datos.totales} />
             <AnaGrafIedAtendidas totales={datos.totales} kpis={datos.kpis} />
             <AnaGrafCargoDocentes cargos={datos.cargoDocentes} totales={datos.totales} />
+            <AnaGrafRangoEdad rangos={datos.rangoEdad} />
             <AnaGrafNivelUltimo niveles={datos.nivelUltimo} totales={datos.totales} />
             <AnaGrafNivelCargoTabla filas={datos.nivelCargo} />
           </div>

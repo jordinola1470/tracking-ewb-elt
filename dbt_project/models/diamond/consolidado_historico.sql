@@ -29,8 +29,8 @@ select
     recibe_constancia,
     -- Versión 2 (entregable SED)
     edad, programa, aprobado_sed, retirado_segun_base, es_retirado,
-    -- Nivel y cargo ya estandarizados en staging
-    nivel_estandar, cargo_estandar
+    -- Nivel, cargo y rango de edad ya calculados en staging
+    nivel_estandar, cargo_estandar, rango_edad
 from {{ ref('stg_docentes_2023') }}
 
 union all
@@ -59,8 +59,8 @@ select
     recibe_constancia,
     -- Versión 2 (entregable SED)
     edad, programa, aprobado_sed, retirado_segun_base, es_retirado,
-    -- Nivel y cargo ya estandarizados en staging
-    nivel_estandar, cargo_estandar
+    -- Nivel, cargo y rango de edad ya calculados en staging
+    nivel_estandar, cargo_estandar, rango_edad
 from {{ ref('stg_docentes_2024') }}
 
 union all
@@ -89,8 +89,8 @@ select
     recibe_constancia,
     -- Versión 2 (entregable SED)
     edad, programa, aprobado_sed, retirado_segun_base, es_retirado,
-    -- Nivel y cargo ya estandarizados en staging
-    nivel_estandar, cargo_estandar
+    -- Nivel, cargo y rango de edad ya calculados en staging
+    nivel_estandar, cargo_estandar, rango_edad
 from {{ ref('stg_docentes_2025') }}
 
 union all
@@ -119,8 +119,8 @@ select
     recibe_constancia,
     -- Versión 2 (entregable SED)
     edad, programa, aprobado_sed, retirado_segun_base, es_retirado,
-    -- Nivel y cargo ya estandarizados en staging
-    nivel_estandar, cargo_estandar
+    -- Nivel, cargo y rango de edad ya calculados en staging
+    nivel_estandar, cargo_estandar, rango_edad
 from {{ ref('stg_docentes_2026') }}
 
 ),
@@ -141,6 +141,6 @@ select
     u.nivel_formacion, u.codigo_dane, u.colegio_nombre, u.cargo_rol, u.grupo_id, u.nivel_asignado, u.asistencia_porcentaje_fix,
     u.score_entrada, u.mcer_entrada, u.score_salida, u.mcer_salida, u.recibe_constancia,
     u.edad, u.programa, u.aprobado_sed, u.retirado_segun_base, u.es_retirado,
-    u.nivel_estandar, u.cargo_estandar
+    u.nivel_estandar, u.cargo_estandar, u.rango_edad
 from unioned u
 left join nombre_docente nd on nd.docente_id = u.docente_id

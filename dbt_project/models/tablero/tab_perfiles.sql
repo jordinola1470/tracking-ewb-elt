@@ -29,6 +29,8 @@ ultimo as (
         docente_id,
         (array_agg(docente_nombre order by anio_lectivo desc) filter (where docente_nombre is not null))[1] as docente_nombre,
         (array_agg(genero         order by anio_lectivo desc) filter (where genero is not null))[1]         as genero,
+        -- Rango de edad actual: el del año más reciente con edad (calculado en staging)
+        (array_agg(rango_edad     order by anio_lectivo desc) filter (where rango_edad is not null))[1]     as rango_edad,
         (array_agg(cargo_estandar order by anio_lectivo desc) filter (where cargo_estandar is not null))[1] as cargo,  -- cargo: CARGO_ROL (categorías SED)
         (array_agg(colegio_nombre order by anio_lectivo desc) filter (where colegio_nombre is not null))[1] as colegio,
         -- Último nivel de formación: el del año más reciente. Los retirados cuentan con el nivel del curso
@@ -54,6 +56,7 @@ select
     u.docente_id,
     u.docente_nombre,
     u.genero,
+    u.rango_edad,
     u.cargo,
     u.colegio,
     u.ultimo_nivel_formacion,

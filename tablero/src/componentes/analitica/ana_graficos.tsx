@@ -1,5 +1,5 @@
 // Gráficos de la vista Analítica. Cada uno indica su fuente (tabla dbt).
-import type { CargoAnio, CargoDocentes, KpiAnio, NivelAnio, NivelUltimo, Permanencia, Totales } from "@/lib/datos";
+import type { CargoAnio, CargoDocentes, RangoEdad, KpiAnio, NivelAnio, NivelUltimo, Permanencia, Totales } from "@/lib/datos";
 import { pctEje, BarrasHorizontales, BarrasVerticales, BarrasVerticalesApiladas, COLORES, COLORES_SERIE, Dona, RAYADO_PRINCIPAL, RAYADO_VERDE, entero, pct } from "../comunes/graficos";
 import { Tarjeta } from "./ana_tarjeta";
 import { NIVELES_CARGO } from "./ana_nivel_cargo";
@@ -135,6 +135,30 @@ export function AnaGrafCargoDocentes({ cargos, totales }: { cargos: CargoDocente
   );
 }
 
+/** ana_graf_rango_edad · fuente: tab_rango_edad (rango de edad actual de cada docente con edad registrada) */
+export function AnaGrafRangoEdad({ rangos }: { rangos: RangoEdad[] }) {
+  return (
+    <Tarjeta nombre="ana_graf_rango_edad" titulo="Docentes por rango de edad" nota="Todos los años. Cada docente cuenta una vez, con su edad actual; solo docentes con edad registrada.">
+      {/* Mismo formato que «Permanencia»: dona con el total al centro y lista con cantidad y % (todo de dbt) */}
+      <div className="mk-dona-fila mk-dona-fila-centrada">
+        <Dona tamano={240} filas={rangos} categoria={(d) => d.rango_edad} valor={(d) => d.docentes}
+          centro={entero(rangos[0]?.docentes_con_edad ?? 0)} subcentro="docentes" etiqueta="Docentes por rango de edad actual" />
+        <ul className="mk-lista mk-lista-tabla">
+          <li className="mk-lista-cab" aria-hidden><i /><span>Rango de edad</span><span>Docentes</span><span>%</span></li>
+          {rangos.map((d, i) => (
+            <li key={d.rango_edad}>
+              <i style={{ background: COLORES_SERIE[i % COLORES_SERIE.length] }} />
+              <span className="mk-lista-nombre">{d.rango_edad}</span>
+              <span className="mk-lista-num">{entero(d.docentes)}</span>
+              <b className="mk-lista-num">{pct(d.pct_docentes)}</b>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Tarjeta>
+  );
+}
+
 /** Color incremental por nivel: más intenso cuanto más alto (C1 el más oscuro) */
 const ESTILO_NIVEL_ULTIMO = (d: NivelUltimo) => ({ color: NIVELES_CARGO.find((n) => n.nivel === d.nivel)?.color ?? COLORES[0] });
 const PCT_NIVEL_ULTIMO = (d: NivelUltimo) => pct(d.pct_docentes);
@@ -147,7 +171,7 @@ export function AnaGrafNivelUltimo({ niveles, totales }: { niveles: NivelUltimo[
   // y los % incluyen a todos los docentes (también los que no tienen nivel registrado)
   const filas = niveles.filter((d) => d.orden_nivel <= 8);
   return (
-    <Tarjeta nombre="ana_graf_nivel_ultimo" ancho titulo="Nivel actual de los docentes"
+    <Tarjeta nombre="ana_graf_nivel_ultimo" titulo="Nivel actual de los docentes"
       nota={`Cada docente con su último nivel cursado, de arriba (más bajo) hacia abajo (más alto); el color se intensifica con el nivel. Junto a cada barra, el % del total; a la derecha, el total de docentes.`}>
       <div className="mk-total-grande"><b>{entero(total)}</b><span>docentes en total</span></div>
       <BarrasHorizontales filas={filas} categoria={(d) => d.nivel.replace("_", " ")} valor={(d) => d.pct_docentes} formato={pct} formatoEje={pctEje}

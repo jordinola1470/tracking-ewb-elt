@@ -36,6 +36,12 @@ models:
       - name: cargo
         data_tests: [unique, not_null]
 
+  - name: tab_rango_edad
+    description: "Docentes por rango de edad actual (≤30, 31-45, 46-55, 56+), solo con edad registrada, con % (ana_graf_rango_edad)."
+    columns:
+      - name: rango_edad
+        data_tests: [unique, not_null]
+
   - name: tab_nivel_ultimo
     description: "Docentes de toda la población según su último nivel cursado, con % sobre el total (ana_graf_nivel_ultimo)."
     columns:

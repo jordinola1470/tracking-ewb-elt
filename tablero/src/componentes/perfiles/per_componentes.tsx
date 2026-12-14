@@ -139,6 +139,7 @@ export function PerFichaDocente({ perfil, historial, puedeDescargar }: { perfil?
   const datos: [string, string][] = [
     ["N° Documento", perfil.docente_id],
     ["Género", perfil.genero ?? "—"],
+    ["Rango de edad", perfil.rango_edad ?? "—"],
     ["Colegio", perfil.colegio ?? "—"],
     ["Años cursados", perfil.anios],
     ["Último nivel de formación", perfil.ultimo_nivel_formacion ?? "—"],
